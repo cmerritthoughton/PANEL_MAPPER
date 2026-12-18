@@ -5,7 +5,7 @@
   "type": "module",
   "engines": {"node": ">=22.18.0"},
   "scripts": {
-    "test": "node --test tests/panelMapperBenchmark.test.mjs",
+    "test": "node --test tests/panelMapperBenchmark.test.mjs tests/pdfIngestion.test.mjs",
     "test:interop": "node --test tests/contractInterop.test.mjs",
     "mapper:fixtures": "node panel-mapper/bench/corpus.mjs",
     "mapper:benchmark": "node panel-mapper/bench/run.mjs"
