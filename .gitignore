@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.build/
+dist/
+out/
+*.pdf
+*.panel-foundry.zip
+*.panel-mapper-report.json

@@ -1,5 +1,23 @@
 # Panel Mapper
 
-A local, independent comic layout analysis companion for Panel Foundry (Comic Panel Creator). Creates editable, art-free project files from PDFs. Development begins with native macOS PDF processing and panel mapping. No cloud or hosted AI.
+Independent, local analysis companion for Comic Panel Creator (Panel Foundry). It will read a PDF and reconstruct the page layouts as an editable, art-free native project. Later phases add balloons, tails, lettering and educational analytics.
 
-The [authoritative v4 project contract](https://github.com/cmerritthoughton/COMIC_FOUNDRY/blob/1ff32ae9e7879ebada84ca9bf3c7ee69dc2142db/docs/PROJECT_FILE_SPEC.md) belongs to [COMIC_FOUNDRY](https://github.com/cmerritthoughton/COMIC_FOUNDRY). Panel Mapper is a separate producer, not a second editor. The independent development scaffold is being transferred from that repository.
+**Current state:** Shared project format and baseline benchmark implemented; production ingestion/detection/export not yet built. macOS Swift/Core Graphics is the chosen first target. No cloud, no source art in outputs, no Creator app modification.
+
+- [Product plan](docs/PANEL_MAPPER_PLAN.md)
+- [Milestone and issue roadmap](docs/PANEL_MAPPER_ROADMAP.md)
+- [Runtime benchmark](docs/PANEL_MAPPER_RUNTIME.md)
+- [Versioned Creator contract snapshot](contract/README.md)
+- [Next issue: bounded PDF ingestion](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/1)
+
+## Development
+
+Node 22.18+ (native TypeScript stripping); the native decoder benchmark also needs macOS and Xcode Command Line Tools. No npm dependencies.
+
+```sh
+npm test
+npm run mapper:fixtures -- /tmp/mapper-fixtures --stress
+npm run mapper:benchmark -- /tmp/mapper-benchmark --stress
+```
+
+Use the optional pinned upstream checkout for `npm run test:interop` as documented in contract/README.md. The benchmark measures prototype geometry against synthetic fixtures, not a finished converter; see limitations in the runtime report.

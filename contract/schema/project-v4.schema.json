@@ -1,0 +1,3225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Panel Foundry project v4",
+  "description": "Generated structural schema. Semantic validation uses app/projectContract.ts and app/project.ts.",
+  "$ref": "#/$defs/BookProject_1",
+  "$defs": {
+    "Partial_2": {
+      "type": "object",
+      "properties": {
+        "writer": {
+          "type": "string"
+        },
+        "artist": {
+          "type": "string"
+        },
+        "letterer": {
+          "type": "string"
+        },
+        "colorist": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Tail_7": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "BalloonPlacement_6": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "tail": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Tail_7"
+            }
+          ]
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "tail"
+      ],
+      "additionalProperties": false
+    },
+    "SfxEffect_8": {
+      "type": "object",
+      "properties": {
+        "curve": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/Tail_7"
+            },
+            {
+              "$ref": "#/$defs/Tail_7"
+            },
+            {
+              "$ref": "#/$defs/Tail_7"
+            },
+            {
+              "$ref": "#/$defs/Tail_7"
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "const": "even"
+            },
+            {
+              "const": "grow"
+            },
+            {
+              "const": "shrink"
+            },
+            {
+              "const": "swell"
+            }
+          ]
+        },
+        "contrast": {
+          "type": "number"
+        },
+        "hollow": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "curve",
+        "scale",
+        "contrast",
+        "hollow"
+      ],
+      "additionalProperties": false
+    },
+    "BalloonPaint_9": {
+      "type": "object",
+      "properties": {
+        "fill": {
+          "type": "string"
+        },
+        "outline": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "reversed": {
+          "type": "boolean"
+        },
+        "glow": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Sweep_10": {
+      "type": "object",
+      "properties": {
+        "bend": {
+          "type": "number"
+        },
+        "before": {
+          "type": "number"
+        },
+        "after": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "bend",
+        "before",
+        "after"
+      ],
+      "additionalProperties": false
+    },
+    "Taper_11": {
+      "type": "object",
+      "properties": {
+        "leaves": {
+          "type": "number"
+        },
+        "arrives": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "leaves",
+        "arrives"
+      ],
+      "additionalProperties": false
+    },
+    "Anchor_13": {
+      "type": "object",
+      "properties": {
+        "u": {
+          "type": "number"
+        },
+        "v": {
+          "type": "number"
+        },
+        "bend": {
+          "type": "number"
+        },
+        "before": {
+          "type": "number"
+        },
+        "after": {
+          "type": "number"
+        },
+        "corner": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "u",
+        "v",
+        "bend",
+        "before",
+        "after"
+      ],
+      "additionalProperties": false
+    },
+    "Attach_15": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number"
+        },
+        "bend": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "at",
+        "bend",
+        "reach"
+      ],
+      "additionalProperties": false
+    },
+    "OwnPath_14": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Attach_15"
+        },
+        "to": {
+          "$ref": "#/$defs/Attach_15"
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Anchor_13"
+          }
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "anchors"
+      ],
+      "additionalProperties": false
+    },
+    "Route_12": {
+      "type": "object",
+      "properties": {
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Anchor_13"
+          }
+        },
+        "own": {
+          "$ref": "#/$defs/OwnPath_14"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SfxEnvelope_16": {
+      "type": "object",
+      "properties": {
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "ScriptLine_5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "panel": {
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "const": "speech"
+            },
+            {
+              "const": "thought"
+            },
+            {
+              "const": "whisper"
+            },
+            {
+              "const": "caption"
+            },
+            {
+              "const": "sfx"
+            }
+          ]
+        },
+        "speaker": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "balloon": {
+          "$ref": "#/$defs/BalloonPlacement_6"
+        },
+        "effect": {
+          "$ref": "#/$defs/SfxEffect_8"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "const": "burst"
+            },
+            {
+              "const": "double"
+            },
+            {
+              "const": "radio"
+            },
+            {
+              "const": "electronic"
+            },
+            {
+              "const": "wavy"
+            },
+            {
+              "const": "telepathic"
+            },
+            {
+              "const": "small"
+            },
+            {
+              "const": "sung"
+            },
+            {
+              "const": "flatedge"
+            },
+            {
+              "const": "softshout"
+            },
+            {
+              "const": "flash"
+            },
+            {
+              "const": "tremble"
+            }
+          ]
+        },
+        "squink": {
+          "type": "boolean"
+        },
+        "joined": {
+          "type": "boolean"
+        },
+        "flat": {
+          "type": "boolean"
+        },
+        "tailStyle": {
+          "anyOf": [
+            {
+              "const": "wavy"
+            },
+            {
+              "const": "curve"
+            },
+            {
+              "const": "curve-left"
+            },
+            {
+              "const": "curve-right"
+            },
+            {
+              "const": "wedge"
+            },
+            {
+              "const": "lightning"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        "monologue": {
+          "type": "boolean"
+        },
+        "language": {
+          "type": "string"
+        },
+        "editorial": {
+          "type": "boolean"
+        },
+        "spoken": {
+          "type": "boolean"
+        },
+        "intensity": {
+          "anyOf": [
+            {
+              "const": 1
+            },
+            {
+              "const": 2
+            },
+            {
+              "const": 3
+            }
+          ]
+        },
+        "burstKind": {
+          "anyOf": [
+            {
+              "const": "classic"
+            },
+            {
+              "const": "scalloped"
+            }
+          ]
+        },
+        "burstInner": {
+          "type": "number"
+        },
+        "burstOuter": {
+          "type": "number"
+        },
+        "burstIrregular": {
+          "type": "number"
+        },
+        "burstPoints": {
+          "type": "number"
+        },
+        "paint": {
+          "$ref": "#/$defs/BalloonPaint_9"
+        },
+        "placeholder": {
+          "type": "boolean"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "shaped": {
+          "type": "boolean"
+        },
+        "sweep": {
+          "$ref": "#/$defs/Sweep_10"
+        },
+        "taper": {
+          "$ref": "#/$defs/Taper_11"
+        },
+        "route": {
+          "$ref": "#/$defs/Route_12"
+        },
+        "tailWidth": {
+          "type": "number"
+        },
+        "tailTaper": {
+          "type": "number"
+        },
+        "aside": {
+          "type": "boolean"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "const": "place"
+            },
+            {
+              "const": "time"
+            },
+            {
+              "const": "text"
+            },
+            {
+              "const": "screen"
+            },
+            {
+              "const": "note"
+            }
+          ]
+        },
+        "dropCap": {
+          "type": "boolean"
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "const": "oval"
+            },
+            {
+              "const": "crt"
+            },
+            {
+              "const": "rounded"
+            },
+            {
+              "const": "tall"
+            }
+          ]
+        },
+        "tailInner": {
+          "type": "boolean"
+        },
+        "sfxStyle": {
+          "anyOf": [
+            {
+              "const": "impact"
+            },
+            {
+              "const": "explosion"
+            },
+            {
+              "const": "electrical"
+            },
+            {
+              "const": "mechanical"
+            },
+            {
+              "const": "liquid"
+            },
+            {
+              "const": "soft"
+            },
+            {
+              "const": "motion"
+            },
+            {
+              "const": "incidental"
+            }
+          ]
+        },
+        "sfxEnvelope": {
+          "$ref": "#/$defs/SfxEnvelope_16"
+        },
+        "sfxBreak": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "panel",
+        "kind",
+        "speaker",
+        "text",
+        "balloon"
+      ],
+      "additionalProperties": false
+    },
+    "Record_17": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "PageRevision_18": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "at",
+        "source",
+        "lines",
+        "removed",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "PageGrid_19": {
+      "type": "object",
+      "properties": {
+        "cols": {
+          "type": "number"
+        },
+        "rows": {
+          "type": "number"
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "cols",
+        "rows",
+        "cells"
+      ],
+      "additionalProperties": false
+    },
+    "RoughFit_21": {
+      "type": "object",
+      "properties": {
+        "scale": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "rotate": {
+          "anyOf": [
+            {
+              "const": 0
+            },
+            {
+              "const": 90
+            },
+            {
+              "const": 180
+            },
+            {
+              "const": 270
+            }
+          ]
+        }
+      },
+      "required": [
+        "scale",
+        "x",
+        "y",
+        "rotate"
+      ],
+      "additionalProperties": false
+    },
+    "PageRough_20": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "fit": {
+          "$ref": "#/$defs/RoughFit_21"
+        }
+      },
+      "required": [
+        "id",
+        "width",
+        "height",
+        "fit"
+      ],
+      "additionalProperties": false
+    },
+    "PanelWeights_22": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "const": "small"
+          },
+          {
+            "const": "big"
+          },
+          {
+            "const": "dominant"
+          }
+        ]
+      }
+    },
+    "PageProof_23": {
+      "type": "object",
+      "properties": {
+        "marked": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "safe"
+              },
+              {
+                "const": "spine"
+              },
+              {
+                "const": "tangent"
+              },
+              {
+                "const": "order"
+              },
+              {
+                "const": "tails"
+              },
+              {
+                "const": "contrast"
+              },
+              {
+                "const": "fit"
+              },
+              {
+                "const": "words"
+              },
+              {
+                "const": "translation"
+              },
+              {
+                "const": "runs"
+              },
+              {
+                "const": "joins"
+              },
+              {
+                "const": "merged"
+              },
+              {
+                "const": "shout"
+              },
+              {
+                "const": "numbers"
+              },
+              {
+                "const": "sfxbang"
+              },
+              {
+                "const": "staging"
+              },
+              {
+                "const": "crossbar"
+              },
+              {
+                "const": "read"
+              }
+            ]
+          }
+        },
+        "lettering": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "marked",
+        "lettering"
+      ],
+      "additionalProperties": false
+    },
+    "PanelShot_25": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "anyOf": [
+            {
+              "const": "els"
+            },
+            {
+              "const": "ls"
+            },
+            {
+              "const": "ms"
+            },
+            {
+              "const": "cu"
+            },
+            {
+              "const": "ecu"
+            }
+          ]
+        },
+        "angle": {
+          "anyOf": [
+            {
+              "const": "birds"
+            },
+            {
+              "const": "high"
+            },
+            {
+              "const": "eye"
+            },
+            {
+              "const": "low"
+            },
+            {
+              "const": "worms"
+            }
+          ]
+        },
+        "framing": {
+          "anyOf": [
+            {
+              "const": "macro"
+            },
+            {
+              "const": "mono"
+            },
+            {
+              "const": "micro"
+            },
+            {
+              "const": "amorphic"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Record_24": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/PanelShot_25"
+      }
+    },
+    "Record_26": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "const": "light"
+          },
+          {
+            "const": "middle"
+          },
+          {
+            "const": "dark"
+          }
+        ]
+      }
+    },
+    "Record_27": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "const": "thirds"
+            },
+            {
+              "const": "diagonals"
+            },
+            {
+              "const": "harmonic"
+            }
+          ]
+        }
+      }
+    },
+    "CameraGrid_29": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "const": "corridor"
+            },
+            {
+              "const": "corner"
+            },
+            {
+              "const": "up"
+            },
+            {
+              "const": "down"
+            },
+            {
+              "const": "panorama"
+            },
+            {
+              "const": "fisheye"
+            },
+            {
+              "const": "focus"
+            },
+            {
+              "const": "speed"
+            }
+          ]
+        },
+        "extent": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        },
+        "density": {
+          "type": "number"
+        },
+        "kind": {
+          "const": "camera"
+        },
+        "lens": {
+          "type": "number"
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "pitch": {
+          "type": "number"
+        },
+        "roll": {
+          "type": "number"
+        },
+        "shift": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "v",
+        "preset",
+        "extent",
+        "reach",
+        "density",
+        "kind",
+        "lens",
+        "yaw",
+        "pitch",
+        "roll",
+        "shift"
+      ],
+      "additionalProperties": false
+    },
+    "__type_31": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "angle": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "at",
+        "angle"
+      ],
+      "additionalProperties": false
+    },
+    "__type_33": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "__type_34": {
+      "type": "object",
+      "properties": {
+        "toward": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "toward"
+      ],
+      "additionalProperties": false
+    },
+    "Record_32": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__type_33"
+            },
+            {
+              "$ref": "#/$defs/__type_34"
+            }
+          ]
+        },
+        "b": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__type_33"
+            },
+            {
+              "$ref": "#/$defs/__type_34"
+            }
+          ]
+        },
+        "v": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__type_33"
+            },
+            {
+              "$ref": "#/$defs/__type_34"
+            }
+          ]
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    "FreeGrid_30": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "const": "corridor"
+            },
+            {
+              "const": "corner"
+            },
+            {
+              "const": "up"
+            },
+            {
+              "const": "down"
+            },
+            {
+              "const": "panorama"
+            },
+            {
+              "const": "fisheye"
+            },
+            {
+              "const": "focus"
+            },
+            {
+              "const": "speed"
+            }
+          ]
+        },
+        "extent": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        },
+        "density": {
+          "type": "number"
+        },
+        "kind": {
+          "const": "free"
+        },
+        "horizon": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/__type_31"
+            }
+          ]
+        },
+        "vps": {
+          "$ref": "#/$defs/Record_32"
+        }
+      },
+      "required": [
+        "v",
+        "preset",
+        "extent",
+        "reach",
+        "density",
+        "kind",
+        "horizon",
+        "vps"
+      ],
+      "additionalProperties": false
+    },
+    "CylinderGrid_35": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "const": "corridor"
+            },
+            {
+              "const": "corner"
+            },
+            {
+              "const": "up"
+            },
+            {
+              "const": "down"
+            },
+            {
+              "const": "panorama"
+            },
+            {
+              "const": "fisheye"
+            },
+            {
+              "const": "focus"
+            },
+            {
+              "const": "speed"
+            }
+          ]
+        },
+        "extent": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        },
+        "density": {
+          "type": "number"
+        },
+        "kind": {
+          "const": "cylinder"
+        },
+        "center": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "quarter": {
+          "type": "number"
+        },
+        "roll": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "v",
+        "preset",
+        "extent",
+        "reach",
+        "density",
+        "kind",
+        "center",
+        "quarter",
+        "roll"
+      ],
+      "additionalProperties": false
+    },
+    "FisheyeGrid_36": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "const": "corridor"
+            },
+            {
+              "const": "corner"
+            },
+            {
+              "const": "up"
+            },
+            {
+              "const": "down"
+            },
+            {
+              "const": "panorama"
+            },
+            {
+              "const": "fisheye"
+            },
+            {
+              "const": "focus"
+            },
+            {
+              "const": "speed"
+            }
+          ]
+        },
+        "extent": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        },
+        "density": {
+          "type": "number"
+        },
+        "kind": {
+          "const": "fisheye"
+        },
+        "center": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "radius": {
+          "type": "number"
+        },
+        "roll": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "v",
+        "preset",
+        "extent",
+        "reach",
+        "density",
+        "kind",
+        "center",
+        "radius",
+        "roll"
+      ],
+      "additionalProperties": false
+    },
+    "FocusGrid_37": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "const": "corridor"
+            },
+            {
+              "const": "corner"
+            },
+            {
+              "const": "up"
+            },
+            {
+              "const": "down"
+            },
+            {
+              "const": "panorama"
+            },
+            {
+              "const": "fisheye"
+            },
+            {
+              "const": "focus"
+            },
+            {
+              "const": "speed"
+            }
+          ]
+        },
+        "extent": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        },
+        "density": {
+          "type": "number"
+        },
+        "kind": {
+          "const": "focus"
+        },
+        "center": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "inner": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "v",
+        "preset",
+        "extent",
+        "reach",
+        "density",
+        "kind",
+        "center",
+        "inner"
+      ],
+      "additionalProperties": false
+    },
+    "SpeedGrid_38": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "const": "corridor"
+            },
+            {
+              "const": "corner"
+            },
+            {
+              "const": "up"
+            },
+            {
+              "const": "down"
+            },
+            {
+              "const": "panorama"
+            },
+            {
+              "const": "fisheye"
+            },
+            {
+              "const": "focus"
+            },
+            {
+              "const": "speed"
+            }
+          ]
+        },
+        "extent": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        },
+        "density": {
+          "type": "number"
+        },
+        "kind": {
+          "const": "speed"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "spacing": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "v",
+        "preset",
+        "extent",
+        "reach",
+        "density",
+        "kind",
+        "angle",
+        "spacing"
+      ],
+      "additionalProperties": false
+    },
+    "Record_28": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CameraGrid_29"
+          },
+          {
+            "$ref": "#/$defs/FreeGrid_30"
+          },
+          {
+            "$ref": "#/$defs/CylinderGrid_35"
+          },
+          {
+            "$ref": "#/$defs/FisheyeGrid_36"
+          },
+          {
+            "$ref": "#/$defs/FocusGrid_37"
+          },
+          {
+            "$ref": "#/$defs/SpeedGrid_38"
+          }
+        ]
+      }
+    },
+    "InsetPlace_39": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "host",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "GutterSlants_40": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "GutterWidths_41": {
+      "type": "object",
+      "properties": {
+        "across": {
+          "type": "number"
+        },
+        "down": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "across",
+        "down"
+      ],
+      "additionalProperties": false
+    },
+    "PageCut_42": {
+      "type": "object",
+      "properties": {
+        "panel": {
+          "type": "string"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "at": {
+          "type": "number"
+        },
+        "gutter": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "panel",
+        "angle",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "GutterLines_43": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "GutterMoves_44": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "LineSlants_45": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "Record_46": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Record_28"
+      }
+    },
+    "PagePlan_4": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "setting": {
+          "type": "string"
+        },
+        "turn": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScriptLine_5"
+          }
+        },
+        "panelNotes": {
+          "$ref": "#/$defs/Record_17"
+        },
+        "revised": {
+          "$ref": "#/$defs/PageRevision_18"
+        },
+        "grid": {
+          "$ref": "#/$defs/PageGrid_19"
+        },
+        "rough": {
+          "$ref": "#/$defs/PageRough_20"
+        },
+        "weights": {
+          "$ref": "#/$defs/PanelWeights_22"
+        },
+        "proof": {
+          "$ref": "#/$defs/PageProof_23"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "thumbnailed"
+            },
+            {
+              "const": "pencilled"
+            },
+            {
+              "const": "inked"
+            },
+            {
+              "const": "lettered"
+            }
+          ]
+        },
+        "spread": {
+          "type": "boolean"
+        },
+        "shots": {
+          "$ref": "#/$defs/Record_24"
+        },
+        "values": {
+          "$ref": "#/$defs/Record_26"
+        },
+        "armatures": {
+          "$ref": "#/$defs/Record_27"
+        },
+        "perspectives": {
+          "$ref": "#/$defs/Record_28"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "const": "credits"
+            },
+            {
+              "const": "ad"
+            },
+            {
+              "const": "editorial"
+            },
+            {
+              "const": "blank"
+            }
+          ]
+        },
+        "chapter": {
+          "type": "string"
+        },
+        "insets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InsetPlace_39"
+          }
+        },
+        "insetOrder": {
+          "const": "host"
+        },
+        "slants": {
+          "$ref": "#/$defs/GutterSlants_40"
+        },
+        "gutters": {
+          "$ref": "#/$defs/GutterWidths_41"
+        },
+        "cuts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PageCut_42"
+          }
+        },
+        "paper": {
+          "type": "string"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "const": "conversation"
+            },
+            {
+              "const": "action"
+            },
+            {
+              "const": "establishing"
+            },
+            {
+              "const": "montage"
+            },
+            {
+              "const": "reveal"
+            },
+            {
+              "const": "quiet"
+            }
+          ]
+        },
+        "polyptychs": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "gutterLines": {
+          "$ref": "#/$defs/GutterLines_43"
+        },
+        "moves": {
+          "$ref": "#/$defs/GutterMoves_44"
+        },
+        "lineSlants": {
+          "$ref": "#/$defs/LineSlants_45"
+        },
+        "panelOrder": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "spreadGrids": {
+          "$ref": "#/$defs/Record_46"
+        }
+      },
+      "required": [
+        "preset",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "Record_3": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/PagePlan_4"
+      }
+    },
+    "Record_50": {
+      "type": "object",
+      "properties": {
+        "top": {
+          "type": "boolean"
+        },
+        "right": {
+          "type": "boolean"
+        },
+        "bottom": {
+          "type": "boolean"
+        },
+        "left": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "additionalProperties": false
+    },
+    "BorderBreak_52": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "at",
+        "width"
+      ],
+      "additionalProperties": false
+    },
+    "Partial_51": {
+      "type": "object",
+      "properties": {
+        "top": {
+          "$ref": "#/$defs/BorderBreak_52"
+        },
+        "right": {
+          "$ref": "#/$defs/BorderBreak_52"
+        },
+        "bottom": {
+          "$ref": "#/$defs/BorderBreak_52"
+        },
+        "left": {
+          "$ref": "#/$defs/BorderBreak_52"
+        }
+      },
+      "additionalProperties": false
+    },
+    "__type_53": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "Partial_49": {
+      "type": "object",
+      "properties": {
+        "border": {
+          "anyOf": [
+            {
+              "const": "double"
+            },
+            {
+              "const": "wavy"
+            },
+            {
+              "const": "rounded"
+            },
+            {
+              "const": "ruled"
+            },
+            {
+              "const": "cloud"
+            },
+            {
+              "const": "jagged"
+            },
+            {
+              "const": "dashed"
+            },
+            {
+              "const": "wobble"
+            }
+          ]
+        },
+        "thickness": {
+          "type": "number"
+        },
+        "sides": {
+          "$ref": "#/$defs/Record_50"
+        },
+        "bleed": {
+          "type": "boolean"
+        },
+        "openEdge": {
+          "type": "boolean"
+        },
+        "stroke": {
+          "type": "boolean"
+        },
+        "emphasis": {
+          "anyOf": [
+            {
+              "const": "Standard"
+            },
+            {
+              "const": "Emphasis"
+            },
+            {
+              "const": "Dominant"
+            },
+            {
+              "const": "Splash"
+            }
+          ]
+        },
+        "breaks": {
+          "$ref": "#/$defs/Partial_51"
+        },
+        "tilt": {
+          "type": "number"
+        },
+        "round": {
+          "type": "boolean"
+        },
+        "overlap": {
+          "$ref": "#/$defs/__type_53"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SpreadPanel_48": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "style": {
+          "$ref": "#/$defs/Partial_49"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "Record_54": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/GutterMoves_44"
+      }
+    },
+    "Record_55": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/LineSlants_45"
+      }
+    },
+    "PanelStyle_57": {
+      "type": "object",
+      "properties": {
+        "border": {
+          "anyOf": [
+            {
+              "const": "double"
+            },
+            {
+              "const": "wavy"
+            },
+            {
+              "const": "rounded"
+            },
+            {
+              "const": "ruled"
+            },
+            {
+              "const": "cloud"
+            },
+            {
+              "const": "jagged"
+            },
+            {
+              "const": "dashed"
+            },
+            {
+              "const": "wobble"
+            }
+          ]
+        },
+        "thickness": {
+          "type": "number"
+        },
+        "sides": {
+          "$ref": "#/$defs/Record_50"
+        },
+        "bleed": {
+          "type": "boolean"
+        },
+        "openEdge": {
+          "type": "boolean"
+        },
+        "stroke": {
+          "type": "boolean"
+        },
+        "emphasis": {
+          "anyOf": [
+            {
+              "const": "Standard"
+            },
+            {
+              "const": "Emphasis"
+            },
+            {
+              "const": "Dominant"
+            },
+            {
+              "const": "Splash"
+            }
+          ]
+        },
+        "breaks": {
+          "$ref": "#/$defs/Partial_51"
+        },
+        "tilt": {
+          "type": "number"
+        },
+        "round": {
+          "type": "boolean"
+        },
+        "overlap": {
+          "$ref": "#/$defs/__type_53"
+        }
+      },
+      "required": [
+        "thickness",
+        "sides",
+        "bleed",
+        "openEdge",
+        "stroke",
+        "emphasis"
+      ],
+      "additionalProperties": false
+    },
+    "Record_56": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/PanelStyle_57"
+      }
+    },
+    "ComposerSettings_47": {
+      "type": "object",
+      "properties": {
+        "gutter": {
+          "type": "number"
+        },
+        "gutterDown": {
+          "type": "number"
+        },
+        "spreadLayout": {
+          "type": "string"
+        },
+        "spreadPanels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpreadPanel_48"
+          }
+        },
+        "spreadMoves": {
+          "$ref": "#/$defs/Record_54"
+        },
+        "spreadSlants": {
+          "$ref": "#/$defs/Record_55"
+        },
+        "panelStyles": {
+          "$ref": "#/$defs/Record_56"
+        }
+      },
+      "required": [
+        "gutter",
+        "spreadLayout",
+        "panelStyles"
+      ],
+      "additionalProperties": false
+    },
+    "__type_59": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "__type_60": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "PageFormat_58": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "units": {
+          "anyOf": [
+            {
+              "const": "in"
+            },
+            {
+              "const": "mm"
+            }
+          ]
+        },
+        "trim": {
+          "$ref": "#/$defs/__type_59"
+        },
+        "bleed": {
+          "type": "number"
+        },
+        "safe": {
+          "type": "number"
+        },
+        "inner": {
+          "type": "number"
+        },
+        "innerByHand": {
+          "type": "boolean"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "board": {
+          "$ref": "#/$defs/__type_60"
+        },
+        "resolution": {
+          "type": "number"
+        },
+        "binding": {
+          "anyOf": [
+            {
+              "const": "right"
+            },
+            {
+              "const": "left"
+            }
+          ]
+        },
+        "reading": {
+          "anyOf": [
+            {
+              "const": "ltr"
+            },
+            {
+              "const": "rtl"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "units",
+        "trim",
+        "bleed",
+        "safe",
+        "inner",
+        "scale",
+        "board",
+        "resolution",
+        "binding",
+        "reading"
+      ],
+      "additionalProperties": false
+    },
+    "CrossbarProfile_63": {
+      "type": "object",
+      "properties": {
+        "crossbar": {
+          "type": "string"
+        },
+        "plain": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "crossbar",
+        "plain"
+      ],
+      "additionalProperties": false
+    },
+    "Record_62": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/CrossbarProfile_63"
+      }
+    },
+    "__type_64": {
+      "type": "object",
+      "properties": {
+        "shapes": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "oval"
+              },
+              {
+                "const": "crt"
+              },
+              {
+                "const": "rounded"
+              },
+              {
+                "const": "tall"
+              }
+            ]
+          }
+        },
+        "styles": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "burst"
+              },
+              {
+                "const": "double"
+              },
+              {
+                "const": "radio"
+              },
+              {
+                "const": "electronic"
+              },
+              {
+                "const": "wavy"
+              },
+              {
+                "const": "telepathic"
+              },
+              {
+                "const": "small"
+              },
+              {
+                "const": "sung"
+              },
+              {
+                "const": "flatedge"
+              },
+              {
+                "const": "softshout"
+              },
+              {
+                "const": "flash"
+              },
+              {
+                "const": "tremble"
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CaptionStyle_67": {
+      "type": "object",
+      "properties": {
+        "placeOpen": {
+          "type": "boolean"
+        },
+        "placeUpright": {
+          "type": "boolean"
+        },
+        "placeFont": {
+          "type": "string"
+        },
+        "dropCaps": {
+          "type": "boolean"
+        },
+        "textMixedCase": {
+          "type": "boolean"
+        },
+        "noteFont": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Partial_66": {
+      "type": "object",
+      "properties": {
+        "wobble": {
+          "type": "number"
+        },
+        "font": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        },
+        "leading": {
+          "type": "number"
+        },
+        "outline": {
+          "type": "number"
+        },
+        "placeholderWords": {
+          "type": "number"
+        },
+        "balloonShape": {
+          "anyOf": [
+            {
+              "const": "oval"
+            },
+            {
+              "const": "crt"
+            },
+            {
+              "const": "rounded"
+            },
+            {
+              "const": "tall"
+            }
+          ]
+        },
+        "crtCorner": {
+          "type": "number"
+        },
+        "crtBulge": {
+          "type": "number"
+        },
+        "trailOpen": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "$ref": "#/$defs/__type_64"
+        },
+        "proofOff": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "runs"
+              },
+              {
+                "const": "shout"
+              },
+              {
+                "const": "numbers"
+              },
+              {
+                "const": "sfxbang"
+              }
+            ]
+          }
+        },
+        "sfxFont": {
+          "type": "string"
+        },
+        "vertical": {
+          "type": "boolean"
+        },
+        "captionStyle": {
+          "$ref": "#/$defs/CaptionStyle_67"
+        },
+        "connectorTaper": {
+          "$ref": "#/$defs/Taper_11"
+        },
+        "tailWidth": {
+          "type": "number"
+        },
+        "tailTaper": {
+          "type": "number"
+        },
+        "bridge": {
+          "type": "boolean"
+        },
+        "prepopulateBalloons": {
+          "type": "number"
+        },
+        "prepopulateNarration": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HouseStyle_65": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "lettering": {
+          "$ref": "#/$defs/Partial_66"
+        }
+      },
+      "required": [
+        "name",
+        "lettering"
+      ],
+      "additionalProperties": false
+    },
+    "SfxHouse_69": {
+      "type": "object",
+      "properties": {
+        "font": {
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "const": "normal"
+            },
+            {
+              "const": "bold"
+            },
+            {
+              "const": "900"
+            }
+          ]
+        },
+        "fill": {
+          "type": "string"
+        },
+        "inner": {
+          "type": "string"
+        },
+        "outer": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Partial_68": {
+      "type": "object",
+      "properties": {
+        "impact": {
+          "$ref": "#/$defs/SfxHouse_69"
+        },
+        "explosion": {
+          "$ref": "#/$defs/SfxHouse_69"
+        },
+        "electrical": {
+          "$ref": "#/$defs/SfxHouse_69"
+        },
+        "mechanical": {
+          "$ref": "#/$defs/SfxHouse_69"
+        },
+        "liquid": {
+          "$ref": "#/$defs/SfxHouse_69"
+        },
+        "soft": {
+          "$ref": "#/$defs/SfxHouse_69"
+        },
+        "motion": {
+          "$ref": "#/$defs/SfxHouse_69"
+        },
+        "incidental": {
+          "$ref": "#/$defs/SfxHouse_69"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LetteringSettings_61": {
+      "type": "object",
+      "properties": {
+        "font": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        },
+        "leading": {
+          "type": "number"
+        },
+        "outline": {
+          "type": "number"
+        },
+        "placeholderWords": {
+          "type": "number"
+        },
+        "fontProfiles": {
+          "$ref": "#/$defs/Record_62"
+        },
+        "balloonShape": {
+          "anyOf": [
+            {
+              "const": "oval"
+            },
+            {
+              "const": "crt"
+            },
+            {
+              "const": "rounded"
+            },
+            {
+              "const": "tall"
+            }
+          ]
+        },
+        "crtCorner": {
+          "type": "number"
+        },
+        "crtBulge": {
+          "type": "number"
+        },
+        "wobble": {
+          "type": "number"
+        },
+        "trailOpen": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "$ref": "#/$defs/__type_64"
+        },
+        "houseStyles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HouseStyle_65"
+          }
+        },
+        "proofOff": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "runs"
+              },
+              {
+                "const": "shout"
+              },
+              {
+                "const": "numbers"
+              },
+              {
+                "const": "sfxbang"
+              }
+            ]
+          }
+        },
+        "sfxFont": {
+          "type": "string"
+        },
+        "vertical": {
+          "type": "boolean"
+        },
+        "captionStyle": {
+          "$ref": "#/$defs/CaptionStyle_67"
+        },
+        "connectorTaper": {
+          "$ref": "#/$defs/Taper_11"
+        },
+        "tailWidth": {
+          "type": "number"
+        },
+        "tailTaper": {
+          "type": "number"
+        },
+        "bridge": {
+          "type": "boolean"
+        },
+        "prepopulateBalloons": {
+          "type": "number"
+        },
+        "prepopulateNarration": {
+          "type": "number"
+        },
+        "sfxDesigns": {
+          "$ref": "#/$defs/Partial_68"
+        }
+      },
+      "required": [
+        "font",
+        "size",
+        "leading"
+      ],
+      "additionalProperties": false
+    },
+    "Record_70": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/BalloonPaint_9"
+      }
+    },
+    "Partial_71": {
+      "type": "object",
+      "properties": {
+        "balloon": {
+          "type": "number"
+        },
+        "panel": {
+          "type": "number"
+        },
+        "page": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PresetLayout_73": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string"
+        },
+        "grid": {
+          "$ref": "#/$defs/PageGrid_19"
+        },
+        "weights": {
+          "$ref": "#/$defs/PanelWeights_22"
+        },
+        "moves": {
+          "$ref": "#/$defs/GutterMoves_44"
+        },
+        "lineSlants": {
+          "$ref": "#/$defs/LineSlants_45"
+        },
+        "insets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InsetPlace_39"
+          }
+        },
+        "insetOrder": {
+          "const": "host"
+        },
+        "slants": {
+          "$ref": "#/$defs/GutterSlants_40"
+        },
+        "gutters": {
+          "$ref": "#/$defs/GutterWidths_41"
+        },
+        "cuts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PageCut_42"
+          }
+        }
+      },
+      "required": [
+        "preset"
+      ],
+      "additionalProperties": false
+    },
+    "MyPreset_72": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "layout": {
+          "$ref": "#/$defs/PresetLayout_73"
+        },
+        "styles": {
+          "$ref": "#/$defs/Record_56"
+        }
+      },
+      "required": [
+        "name",
+        "layout"
+      ],
+      "additionalProperties": false
+    },
+    "MyFormat_74": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "units": {
+          "anyOf": [
+            {
+              "const": "in"
+            },
+            {
+              "const": "mm"
+            }
+          ]
+        },
+        "trim": {
+          "$ref": "#/$defs/__type_59"
+        },
+        "bleed": {
+          "type": "number"
+        },
+        "safe": {
+          "type": "number"
+        },
+        "inner": {
+          "type": "number"
+        },
+        "innerByHand": {
+          "type": "boolean"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "board": {
+          "$ref": "#/$defs/__type_60"
+        },
+        "resolution": {
+          "type": "number"
+        },
+        "binding": {
+          "anyOf": [
+            {
+              "const": "right"
+            },
+            {
+              "const": "left"
+            }
+          ]
+        },
+        "reading": {
+          "anyOf": [
+            {
+              "const": "ltr"
+            },
+            {
+              "const": "rtl"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "units",
+        "trim",
+        "bleed",
+        "safe",
+        "inner",
+        "scale",
+        "board",
+        "resolution",
+        "binding",
+        "reading"
+      ],
+      "additionalProperties": false
+    },
+    "Record_75": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "Schedule_76": {
+      "type": "object",
+      "properties": {
+        "due": {
+          "type": "string"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "const": "thumbnailed"
+            },
+            {
+              "const": "pencilled"
+            },
+            {
+              "const": "inked"
+            },
+            {
+              "const": "lettered"
+            }
+          ]
+        },
+        "start": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "due",
+        "stage",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "Record_78": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Delivery_77": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "pages": {
+          "$ref": "#/$defs/Record_78"
+        }
+      },
+      "required": [
+        "at",
+        "label",
+        "pages"
+      ],
+      "additionalProperties": false
+    },
+    "CastMember_79": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "const": "place"
+            },
+            {
+              "const": "character"
+            },
+            {
+              "const": "prop"
+            }
+          ]
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "__type_81": {
+      "type": "object",
+      "properties": {
+        "corner": {
+          "anyOf": [
+            {
+              "const": "bl"
+            },
+            {
+              "const": "br"
+            },
+            {
+              "const": "tl"
+            },
+            {
+              "const": "tr"
+            }
+          ]
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "corner",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "SpineSetting_82": {
+      "type": "object",
+      "properties": {
+        "printer": {
+          "anyOf": [
+            {
+              "const": "kdp"
+            },
+            {
+              "const": "lulu"
+            },
+            {
+              "const": "mixam"
+            },
+            {
+              "const": "ingramspark"
+            },
+            {
+              "const": "printninja"
+            },
+            {
+              "const": "other"
+            }
+          ]
+        },
+        "paper": {
+          "anyOf": [
+            {
+              "const": "kdp-white"
+            },
+            {
+              "const": "kdp-cream"
+            },
+            {
+              "const": "kdp-standard-color"
+            },
+            {
+              "const": "kdp-premium-color"
+            },
+            {
+              "const": "kdp-groundwood"
+            },
+            {
+              "const": "lulu-444"
+            },
+            {
+              "const": "lulu-460"
+            }
+          ]
+        },
+        "width": {
+          "type": "number"
+        },
+        "pages": {
+          "type": "number"
+        },
+        "margin": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "printer"
+      ],
+      "additionalProperties": false
+    },
+    "CoverGuides_80": {
+      "type": "object",
+      "properties": {
+        "barcode": {
+          "anyOf": [
+            {
+              "const": "none"
+            },
+            {
+              "const": "upc"
+            },
+            {
+              "const": "isbn"
+            }
+          ]
+        },
+        "face": {
+          "anyOf": [
+            {
+              "const": "front"
+            },
+            {
+              "const": "back"
+            }
+          ]
+        },
+        "corner": {
+          "anyOf": [
+            {
+              "const": "bl"
+            },
+            {
+              "const": "br"
+            },
+            {
+              "const": "tl"
+            },
+            {
+              "const": "tr"
+            }
+          ]
+        },
+        "masthead": {
+          "type": "number"
+        },
+        "priceBox": {
+          "type": "boolean"
+        },
+        "price": {
+          "$ref": "#/$defs/__type_81"
+        },
+        "credits": {
+          "type": "number"
+        },
+        "creditsAt": {
+          "anyOf": [
+            {
+              "const": "top"
+            },
+            {
+              "const": "foot"
+            }
+          ]
+        },
+        "indicia": {
+          "type": "number"
+        },
+        "spine": {
+          "$ref": "#/$defs/SpineSetting_82"
+        }
+      },
+      "required": [
+        "barcode",
+        "face",
+        "corner",
+        "masthead",
+        "priceBox",
+        "price",
+        "credits",
+        "creditsAt",
+        "indicia"
+      ],
+      "additionalProperties": false
+    },
+    "OwnStockLine_83": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "const": "place"
+            },
+            {
+              "const": "time"
+            },
+            {
+              "const": "text"
+            },
+            {
+              "const": "screen"
+            },
+            {
+              "const": "note"
+            }
+          ]
+        },
+        "editorial": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "ContinuityNote_84": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "from": {
+          "type": "number"
+        },
+        "until": {
+          "type": "number"
+        },
+        "who": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "from"
+      ],
+      "additionalProperties": false
+    },
+    "BookProject_1": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 4
+        },
+        "title": {
+          "type": "string"
+        },
+        "credits": {
+          "$ref": "#/$defs/Partial_2"
+        },
+        "pageCount": {
+          "type": "number"
+        },
+        "plans": {
+          "$ref": "#/$defs/Record_3"
+        },
+        "composer": {
+          "$ref": "#/$defs/ComposerSettings_47"
+        },
+        "format": {
+          "$ref": "#/$defs/PageFormat_58"
+        },
+        "lettering": {
+          "$ref": "#/$defs/LetteringSettings_61"
+        },
+        "voices": {
+          "$ref": "#/$defs/Record_70"
+        },
+        "binding": {
+          "anyOf": [
+            {
+              "const": "saddle"
+            },
+            {
+              "const": "perfect"
+            }
+          ]
+        },
+        "density": {
+          "$ref": "#/$defs/Partial_71"
+        },
+        "myPresets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MyPreset_72"
+          }
+        },
+        "myFormats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MyFormat_74"
+          }
+        },
+        "pack": {
+          "const": "manga"
+        },
+        "spreadScripts": {
+          "const": true
+        },
+        "shotLens": {
+          "const": "framing"
+        },
+        "scrollGaps": {
+          "$ref": "#/$defs/Record_75"
+        },
+        "schedule": {
+          "$ref": "#/$defs/Schedule_76"
+        },
+        "deliveries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Delivery_77"
+          }
+        },
+        "cast": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CastMember_79"
+          }
+        },
+        "coverGuides": {
+          "$ref": "#/$defs/CoverGuides_80"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "namePattern": {
+          "type": "string"
+        },
+        "stockLines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OwnStockLine_83"
+          }
+        },
+        "continuity": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContinuityNote_84"
+          }
+        }
+      },
+      "required": [
+        "version",
+        "title",
+        "pageCount",
+        "plans"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,1580 @@
+{
+  "version": 1,
+  "hardware": {
+    "platform": "darwin",
+    "release": "24.6.0",
+    "arch": "arm64",
+    "model": "Apple M2 Max",
+    "logicalCpuCount": 12,
+    "totalMemoryBytes": 68719476736,
+    "macOS": "15.7.3",
+    "swift": "Apple Swift version 6.2.4 (swiftlang-6.2.4.1.4 clang-1700.6.4.2)\nTarget: arm64-apple-macosx15.0"
+  },
+  "notes": "Synthetic rectangular cases only; both decoders use the same CoreGraphics scanner/render path after opening. 3 processes per short case, 1 per stress case; page timings exclude document open and fixture generation; max process RSS, includes document and framework overhead. Stress repeats fixture content streams, so not representative of a 250-page illustrated book. IoU matches axis-aligned bounds at >=0.5; border/bleed recognition and actual reading order are not established by this baseline.",
+  "runs": [
+    {
+      "document": "vector",
+      "decoder": "core",
+      "mode": "metadata",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.0011670589447021484,
+      "p95MsPerPage": 0.0025839805603027344,
+      "p50OpenMs": 2.7373340129852295,
+      "peakRSSMiB": 4.34375,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14
+      }
+    },
+    {
+      "document": "vector",
+      "decoder": "core",
+      "mode": "vector",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.007707953453063965,
+      "p95MsPerPage": 0.04154205322265625,
+      "p50OpenMs": 2.7870841026306152,
+      "peakRSSMiB": 4.421875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14,
+        "exactCountPages": 13,
+        "exactOrderPages": 13,
+        "tp": 43,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9772727272727273,
+        "recall": 1,
+        "matchedMeanIoU": 0.9931534883720928,
+        "matchedMeanMaxEdgeError": 0.001860465116279185,
+        "matchedP95MaxEdgeError": 2.220446049250313e-16,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          }
+        ]
+      }
+    },
+    {
+      "document": "vector",
+      "decoder": "core",
+      "mode": "raster",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.519333004951477,
+      "p95MsPerPage": 1.9502500295639038,
+      "p50OpenMs": 2.521749973297119,
+      "peakRSSMiB": 6.796875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14,
+        "exactCountPages": 13,
+        "exactOrderPages": 13,
+        "tp": 43,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9772727272727273,
+        "recall": 1,
+        "matchedMeanIoU": 0.9796720907067173,
+        "matchedMeanMaxEdgeError": 0.0036014211886304676,
+        "matchedP95MaxEdgeError": 0.002291666666666678,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9881109242954919
+          }
+        ]
+      }
+    },
+    {
+      "document": "vector",
+      "decoder": "pdfkit",
+      "mode": "metadata",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.005874991416931152,
+      "p95MsPerPage": 0.034541964530944824,
+      "p50OpenMs": 13.96512508392334,
+      "peakRSSMiB": 7.734375,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14
+      }
+    },
+    {
+      "document": "vector",
+      "decoder": "pdfkit",
+      "mode": "vector",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.011458992958068848,
+      "p95MsPerPage": 0.05358290672302246,
+      "p50OpenMs": 13.35433304309845,
+      "peakRSSMiB": 7.765625,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14,
+        "exactCountPages": 13,
+        "exactOrderPages": 13,
+        "tp": 43,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9772727272727273,
+        "recall": 1,
+        "matchedMeanIoU": 0.9931534883720928,
+        "matchedMeanMaxEdgeError": 0.001860465116279185,
+        "matchedP95MaxEdgeError": 2.220446049250313e-16,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          }
+        ]
+      }
+    },
+    {
+      "document": "vector",
+      "decoder": "pdfkit",
+      "mode": "raster",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.5190839767456055,
+      "p95MsPerPage": 0.6389999389648438,
+      "p50OpenMs": 13.038334012031555,
+      "peakRSSMiB": 9.296875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14,
+        "exactCountPages": 13,
+        "exactOrderPages": 13,
+        "tp": 43,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9772727272727273,
+        "recall": 1,
+        "matchedMeanIoU": 0.9796720907067173,
+        "matchedMeanMaxEdgeError": 0.0036014211886304676,
+        "matchedP95MaxEdgeError": 0.002291666666666678,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9881109242954919
+          }
+        ]
+      }
+    },
+    {
+      "document": "raster",
+      "decoder": "core",
+      "mode": "metadata",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.0011249780654907227,
+      "p95MsPerPage": 0.0024999380111694336,
+      "p50OpenMs": 2.4171249866485596,
+      "peakRSSMiB": 4.40625,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14
+      }
+    },
+    {
+      "document": "raster",
+      "decoder": "core",
+      "mode": "vector",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.0054160356521606445,
+      "p95MsPerPage": 0.019042015075683594,
+      "p50OpenMs": 2.299625039100647,
+      "peakRSSMiB": 4.46875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14,
+        "exactCountPages": 5,
+        "exactOrderPages": 5,
+        "tp": 5,
+        "fp": 9,
+        "fn": 38,
+        "precision": 0.35714285714285715,
+        "recall": 0.11627906976744186,
+        "matchedMeanIoU": 0.88224,
+        "matchedMeanMaxEdgeError": 0.03200000000000003,
+        "matchedP95MaxEdgeError": 0.08000000000000007,
+        "exceptions": [
+          {
+            "page": 2,
+            "id": "two-tiers",
+            "expected": 2,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 3,
+            "id": "three-tiers",
+            "expected": 3,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 4,
+            "id": "four-grid",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 5,
+            "id": "six-grid",
+            "expected": 6,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 6,
+            "id": "nine-grid",
+            "expected": 9,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 7,
+            "id": "staggered",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 8,
+            "id": "unequal-gutters",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 13,
+            "id": "ad-grid",
+            "expected": 2,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          }
+        ]
+      }
+    },
+    {
+      "document": "raster",
+      "decoder": "core",
+      "mode": "raster",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 2.2325830459594727,
+      "p95MsPerPage": 3.6454169750213623,
+      "p50OpenMs": 2.9114999771118164,
+      "peakRSSMiB": 15.046875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14,
+        "exactCountPages": 13,
+        "exactOrderPages": 13,
+        "tp": 43,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9772727272727273,
+        "recall": 1,
+        "matchedMeanIoU": 0.9813808854853809,
+        "matchedMeanMaxEdgeError": 0.003488372093023224,
+        "matchedP95MaxEdgeError": 0.002569444444444402,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          }
+        ]
+      }
+    },
+    {
+      "document": "raster",
+      "decoder": "pdfkit",
+      "mode": "metadata",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.006332993507385254,
+      "p95MsPerPage": 0.02708303928375244,
+      "p50OpenMs": 13.228832960128784,
+      "peakRSSMiB": 7.8125,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14
+      }
+    },
+    {
+      "document": "raster",
+      "decoder": "pdfkit",
+      "mode": "vector",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 0.010707974433898926,
+      "p95MsPerPage": 0.042167067527770996,
+      "p50OpenMs": 12.692291975021362,
+      "peakRSSMiB": 7.578125,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14,
+        "exactCountPages": 5,
+        "exactOrderPages": 5,
+        "tp": 5,
+        "fp": 9,
+        "fn": 38,
+        "precision": 0.35714285714285715,
+        "recall": 0.11627906976744186,
+        "matchedMeanIoU": 0.88224,
+        "matchedMeanMaxEdgeError": 0.03200000000000003,
+        "matchedP95MaxEdgeError": 0.08000000000000007,
+        "exceptions": [
+          {
+            "page": 2,
+            "id": "two-tiers",
+            "expected": 2,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 3,
+            "id": "three-tiers",
+            "expected": 3,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 4,
+            "id": "four-grid",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 5,
+            "id": "six-grid",
+            "expected": 6,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 6,
+            "id": "nine-grid",
+            "expected": 9,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 7,
+            "id": "staggered",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 8,
+            "id": "unequal-gutters",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 13,
+            "id": "ad-grid",
+            "expected": 2,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          }
+        ]
+      }
+    },
+    {
+      "document": "raster",
+      "decoder": "pdfkit",
+      "mode": "raster",
+      "repetitions": 3,
+      "pageCount": 14,
+      "consistentPages": true,
+      "p50MsPerPage": 2.2550840377807617,
+      "p95MsPerPage": 2.444000005722046,
+      "p50OpenMs": 13.762416005134583,
+      "peakRSSMiB": 17.5625,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 14,
+        "exactCountPages": 13,
+        "exactOrderPages": 13,
+        "tp": 43,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9772727272727273,
+        "recall": 1,
+        "matchedMeanIoU": 0.9813808854853809,
+        "matchedMeanMaxEdgeError": 0.003488372093023224,
+        "matchedP95MaxEdgeError": 0.002569444444444402,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          }
+        ]
+      }
+    },
+    {
+      "document": "special-vector",
+      "decoder": "core",
+      "mode": "metadata",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.001374959945678711,
+      "p95MsPerPage": 0.00291597843170166,
+      "p50OpenMs": 2.455082893371582,
+      "peakRSSMiB": 4.296875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3
+      }
+    },
+    {
+      "document": "special-vector",
+      "decoder": "core",
+      "mode": "vector",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.01483297348022461,
+      "p95MsPerPage": 0.06679201126098633,
+      "p50OpenMs": 2.5316250324249268,
+      "peakRSSMiB": 4.515625,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3,
+        "exactCountPages": 3,
+        "exactOrderPages": 2,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "matchedMeanIoU": 0.9999999999999998,
+        "matchedMeanMaxEdgeError": 8.433424898594939e-17,
+        "matchedP95MaxEdgeError": 1.5265566588595902e-16,
+        "exceptions": []
+      }
+    },
+    {
+      "document": "special-vector",
+      "decoder": "core",
+      "mode": "raster",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.8982919454574585,
+      "p95MsPerPage": 2.0982080698013306,
+      "p50OpenMs": 2.6577080488204956,
+      "peakRSSMiB": 6.203125,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3,
+        "exactCountPages": 3,
+        "exactOrderPages": 2,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "matchedMeanIoU": 0.9870348283991283,
+        "matchedMeanMaxEdgeError": 0.0018429322813938004,
+        "matchedP95MaxEdgeError": 0.0021153846153845746,
+        "exceptions": []
+      }
+    },
+    {
+      "document": "special-vector",
+      "decoder": "pdfkit",
+      "mode": "metadata",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.011374950408935547,
+      "p95MsPerPage": 0.03691601753234863,
+      "p50OpenMs": 13.505791902542114,
+      "peakRSSMiB": 7.75,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3
+      }
+    },
+    {
+      "document": "special-vector",
+      "decoder": "pdfkit",
+      "mode": "vector",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.02029097080230713,
+      "p95MsPerPage": 0.06850004196166992,
+      "p50OpenMs": 13.509667038917542,
+      "peakRSSMiB": 7.546875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3,
+        "exactCountPages": 3,
+        "exactOrderPages": 2,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "matchedMeanIoU": 0.9999999999999998,
+        "matchedMeanMaxEdgeError": 8.433424898594939e-17,
+        "matchedP95MaxEdgeError": 1.5265566588595902e-16,
+        "exceptions": []
+      }
+    },
+    {
+      "document": "special-vector",
+      "decoder": "pdfkit",
+      "mode": "raster",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.7095420360565186,
+      "p95MsPerPage": 0.8148750066757202,
+      "p50OpenMs": 13.583791017532349,
+      "peakRSSMiB": 8.46875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3,
+        "exactCountPages": 3,
+        "exactOrderPages": 2,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "matchedMeanIoU": 0.9870348283991283,
+        "matchedMeanMaxEdgeError": 0.0018429322813938004,
+        "matchedP95MaxEdgeError": 0.0021153846153845746,
+        "exceptions": []
+      }
+    },
+    {
+      "document": "special-raster",
+      "decoder": "core",
+      "mode": "metadata",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.0014580488204956055,
+      "p95MsPerPage": 0.002959012985229492,
+      "p50OpenMs": 2.4414589405059814,
+      "peakRSSMiB": 4.484375,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3
+      }
+    },
+    {
+      "document": "special-raster",
+      "decoder": "core",
+      "mode": "vector",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.009875059127807617,
+      "p95MsPerPage": 0.07462501525878906,
+      "p50OpenMs": 2.712375044822693,
+      "peakRSSMiB": 4.5,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3,
+        "exactCountPages": 0,
+        "exactOrderPages": 0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 13,
+        "precision": 0,
+        "recall": 0,
+        "matchedMeanIoU": null,
+        "matchedMeanMaxEdgeError": null,
+        "matchedP95MaxEdgeError": null,
+        "exceptions": [
+          {
+            "page": 1,
+            "id": "rotated-cropped",
+            "expected": 6,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 2,
+            "id": "wide-spread",
+            "expected": 3,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 3,
+            "id": "mixed-size",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          }
+        ]
+      }
+    },
+    {
+      "document": "special-raster",
+      "decoder": "core",
+      "mode": "raster",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 3.1235839128494263,
+      "p95MsPerPage": 3.8207919597625732,
+      "p50OpenMs": 2.7779579162597656,
+      "peakRSSMiB": 8.21875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3,
+        "exactCountPages": 3,
+        "exactOrderPages": 2,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "matchedMeanIoU": 0.9881857949023704,
+        "matchedMeanMaxEdgeError": 0.002075180802103845,
+        "matchedP95MaxEdgeError": 0.0033333333333332438,
+        "exceptions": []
+      }
+    },
+    {
+      "document": "special-raster",
+      "decoder": "pdfkit",
+      "mode": "metadata",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.010666966438293457,
+      "p95MsPerPage": 0.0387500524520874,
+      "p50OpenMs": 14.247334003448486,
+      "peakRSSMiB": 7.609375,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3
+      }
+    },
+    {
+      "document": "special-raster",
+      "decoder": "pdfkit",
+      "mode": "vector",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 0.016875028610229492,
+      "p95MsPerPage": 0.053082942962646484,
+      "p50OpenMs": 14.517000079154968,
+      "peakRSSMiB": 7.546875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3,
+        "exactCountPages": 0,
+        "exactOrderPages": 0,
+        "tp": 0,
+        "fp": 3,
+        "fn": 13,
+        "precision": 0,
+        "recall": 0,
+        "matchedMeanIoU": null,
+        "matchedMeanMaxEdgeError": null,
+        "matchedP95MaxEdgeError": null,
+        "exceptions": [
+          {
+            "page": 1,
+            "id": "rotated-cropped",
+            "expected": 6,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 2,
+            "id": "wide-spread",
+            "expected": 3,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          },
+          {
+            "page": 3,
+            "id": "mixed-size",
+            "expected": 4,
+            "found": 1,
+            "matched": 0,
+            "dimensions": true,
+            "meanIoU": null
+          }
+        ]
+      }
+    },
+    {
+      "document": "special-raster",
+      "decoder": "pdfkit",
+      "mode": "raster",
+      "repetitions": 3,
+      "pageCount": 3,
+      "consistentPages": true,
+      "p50MsPerPage": 2.626167058944702,
+      "p95MsPerPage": 3.1495840549468994,
+      "p50OpenMs": 13.378499984741211,
+      "peakRSSMiB": 10.6875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 3,
+        "exactCountPages": 3,
+        "exactOrderPages": 2,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "matchedMeanIoU": 0.9881857949023704,
+        "matchedMeanMaxEdgeError": 0.002075180802103845,
+        "matchedP95MaxEdgeError": 0.0033333333333332438,
+        "exceptions": []
+      }
+    },
+    {
+      "document": "stress-vector",
+      "decoder": "core",
+      "mode": "vector",
+      "repetitions": 1,
+      "pageCount": 250,
+      "consistentPages": true,
+      "p50MsPerPage": 0.005708098411560059,
+      "p95MsPerPage": 0.00766599178314209,
+      "p50OpenMs": 3.3489160537719727,
+      "peakRSSMiB": 5.203125,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 250,
+        "exactCountPages": 233,
+        "exactOrderPages": 233,
+        "tp": 768,
+        "fp": 17,
+        "fn": 0,
+        "precision": 0.978343949044586,
+        "recall": 1,
+        "matchedMeanIoU": 0.9931,
+        "matchedMeanMaxEdgeError": 0.0018750000000001112,
+        "matchedP95MaxEdgeError": 2.220446049250313e-16,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 28,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 42,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 56,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 70,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 84,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 98,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 112,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 126,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 140,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 154,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 168,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 182,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 196,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 210,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 224,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 238,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          }
+        ]
+      }
+    },
+    {
+      "document": "stress-vector",
+      "decoder": "pdfkit",
+      "mode": "vector",
+      "repetitions": 1,
+      "pageCount": 250,
+      "consistentPages": true,
+      "p50MsPerPage": 0.015125036239624023,
+      "p95MsPerPage": 0.02049994468688965,
+      "p50OpenMs": 14.132958054542542,
+      "peakRSSMiB": 8.390625,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 250,
+        "exactCountPages": 233,
+        "exactOrderPages": 233,
+        "tp": 768,
+        "fp": 17,
+        "fn": 0,
+        "precision": 0.978343949044586,
+        "recall": 1,
+        "matchedMeanIoU": 0.9931,
+        "matchedMeanMaxEdgeError": 0.0018750000000001112,
+        "matchedP95MaxEdgeError": 2.220446049250313e-16,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 28,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 42,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 56,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 70,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 84,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 98,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 112,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 126,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 140,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 154,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 168,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 182,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 196,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 210,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 224,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          },
+          {
+            "page": 238,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9999999999999996
+          }
+        ]
+      }
+    },
+    {
+      "document": "stress-raster",
+      "decoder": "core",
+      "mode": "raster",
+      "repetitions": 1,
+      "pageCount": 250,
+      "consistentPages": true,
+      "p50MsPerPage": 2.3042919635772705,
+      "p95MsPerPage": 3.5024590492248535,
+      "p50OpenMs": 3.4838749170303345,
+      "peakRSSMiB": 23.5625,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 250,
+        "exactCountPages": 233,
+        "exactOrderPages": 233,
+        "tp": 768,
+        "fp": 17,
+        "fn": 0,
+        "precision": 0.978343949044586,
+        "recall": 1,
+        "matchedMeanIoU": 0.9813072688698599,
+        "matchedMeanMaxEdgeError": 0.0035016095196758862,
+        "matchedP95MaxEdgeError": 0.002569444444444402,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 28,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 42,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 56,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 70,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 84,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 98,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 112,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 126,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 140,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 154,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 168,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 182,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 196,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 210,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 224,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 238,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          }
+        ]
+      }
+    },
+    {
+      "document": "stress-raster",
+      "decoder": "pdfkit",
+      "mode": "raster",
+      "repetitions": 1,
+      "pageCount": 250,
+      "consistentPages": true,
+      "p50MsPerPage": 2.2979170083999634,
+      "p95MsPerPage": 2.9207500219345093,
+      "p50OpenMs": 21.366291999816895,
+      "peakRSSMiB": 30.46875,
+      "geometry": {
+        "exactPageCount": true,
+        "correctDimensions": 250,
+        "exactCountPages": 233,
+        "exactOrderPages": 233,
+        "tp": 768,
+        "fp": 17,
+        "fn": 0,
+        "precision": 0.978343949044586,
+        "recall": 1,
+        "matchedMeanIoU": 0.9813072688698599,
+        "matchedMeanMaxEdgeError": 0.0035016095196758862,
+        "matchedP95MaxEdgeError": 0.002569444444444402,
+        "exceptions": [
+          {
+            "page": 14,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 28,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 42,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 56,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 70,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 84,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 98,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 112,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 126,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 140,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 154,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 168,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 182,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 196,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 210,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 224,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          },
+          {
+            "page": 238,
+            "id": "internal-art",
+            "expected": 4,
+            "found": 5,
+            "matched": 4,
+            "dimensions": true,
+            "meanIoU": 0.9901649180803869
+          }
+        ]
+      }
+    }
+  ]
+}

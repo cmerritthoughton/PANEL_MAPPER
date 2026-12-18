@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/cmerritthoughton/COMIC_FOUNDRY",
+  "commit": "1ff32ae9e7879ebada84ca9bf3c7ee69dc2142db",
+  "projectVersion": 4,
+  "sha256": {
+    "app/project.ts": "44e61f098cfe0c77973737096c2e190fa3a26f72952c2b036237ca492a20440b",
+    "app/projectContract.ts": "e7ad1a124d87c2e9fc08cb7332523ab87008f32d2241373f4d0fabd270623cd2",
+    "app/projectFile.ts": "e3f08be184dfba5bb8c4071ad2028d6c69429a22026b4ef860f2469fac852b9d",
+    "schema/project-v4.schema.json": "61a5f66ba532751dd3c742a72f2df62d6d13b80194ef4249c66771f9cd8f506a",
+    "schema/mapping-report-v1.schema.json": "4d8a9f07e3fb3aee9951c15c7fafd49e5ba7dd0179b4544c879ad576a2bdab21",
+    "examples/panel-mapper/golden.project.json": "a6667cf62954939fb230f01d641d1edef9b0f838e8ce21720614558ad46b6851",
+    "examples/panel-mapper/golden.geometry.json": "a889f1de18308bd8b796c86599b4de44fec90f2acc684f5f36e5f0e0b10a5628",
+    "docs/PROJECT_FILE_SPEC.md": "2ec4cd117e771f7033e3e469d22a7b3d6cf6d4e55548f7464fe88b3bbb48e5e4"
+  }
+}

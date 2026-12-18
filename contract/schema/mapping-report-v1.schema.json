@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Panel Mapper diagnostic report v1",
+  "description": "Generated structural schema. Semantic validation uses app/projectContract.ts and app/project.ts.",
+  "$ref": "#/$defs/MappingReport_1",
+  "$defs": {
+    "MappingIssue_2": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "number"
+        },
+        "feature": {
+          "type": "string"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "const": "recognition"
+            },
+            {
+              "const": "representation"
+            },
+            {
+              "const": "rendering"
+            },
+            {
+              "const": "source"
+            }
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "inferred"
+            },
+            {
+              "const": "approximate"
+            },
+            {
+              "const": "unsupported"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "page",
+        "feature",
+        "category",
+        "status",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "MappingReport_1": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "pageCount": {
+          "type": "number"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MappingIssue_2"
+          }
+        }
+      },
+      "required": [
+        "version",
+        "pageCount",
+        "issues"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
