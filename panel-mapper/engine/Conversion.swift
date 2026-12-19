@@ -100,7 +100,7 @@ globalThis.TextEncoder = class {
 globalThis.TextDecoder = class { decode() { throw new Error("Reader unavailable in export-only runtime."); } };
 """
 private func runContract(script: String, pages: [PageRecognition], direction: ReadingDirection,
-                         title: String, cancelled: @escaping () -> Bool,
+                         title: String, fitPageSizes: Bool, cancelled: @escaping () -> Bool,
                          progress: @escaping (ConversionProgress) -> Void) throws -> ContractOutput {
     guard let context = JSContext() else { throw ConversionError.invalid("Cannot initialize local project writer.") }
     context.exceptionHandler = { ctx, exception in ctx?.exception = exception }
@@ -122,9 +122,10 @@ private func runContract(script: String, pages: [PageRecognition], direction: Re
     context.setObject(String(decoding:encoded,as:UTF8.self),forKeyedSubscript:"mapperPages" as NSString)
     context.setObject(title,forKeyedSubscript:"mapperTitle" as NSString)
     context.setObject(direction.rawValue,forKeyedSubscript:"mapperDirection" as NSString)
+    context.setObject(fitPageSizes ? "fit":"strict",forKeyedSubscript:"mapperPageSizePolicy" as NSString)
     let result = context.evaluateScript("""
         PanelMapperExport.exportProject(JSON.parse(mapperPages), {
-          title: mapperTitle, direction: mapperDirection,
+          title: mapperTitle, direction: mapperDirection, pageSizePolicy: mapperPageSizePolicy,
           isCancelled: () => mapperCancelled(),
           onPage: (n,total) => mapperProgress(n,total)
         })
@@ -159,7 +160,7 @@ enum ConversionEngine {
     // Only failures inside recognition are recoverable. Invalid PDF metadata/trim,
     // source access, serializer/validation and I/O failures remain fatal.
     static func convert(input: URL, output: URL, contractScript: String, direction: ReadingDirection = .ltr,
-                        title: String = "Mapped comic", token: CancellationToken = CancellationToken(),
+                        title: String = "Mapped comic", fitPageSizes: Bool = false, token: CancellationToken = CancellationToken(),
                         progress: @escaping (ConversionProgress) -> Void = { _ in },
                         recognize: Recognizer = { try PanelRecognizer.recognize($0,direction:$1,cancelled:$2) }) throws -> ConversionSummary {
         let started = DispatchTime.now().uptimeNanoseconds
@@ -198,7 +199,7 @@ enum ConversionEngine {
         guard pages.count == total else { throw ConversionError.invalid("Incomplete source page sequence.") }
         try check()
         progress(ConversionProgress(phase:"mapping",completed:0,total:total))
-        let mapped = try runContract(script:contractScript,pages:pages,direction:direction,title:title,cancelled:cancelled,progress:progress)
+        let mapped = try runContract(script:contractScript,pages:pages,direction:direction,title:title,fitPageSizes:fitPageSizes,cancelled:cancelled,progress:progress)
         try check()
         guard mapped.decodedReport.pageCount == total, mapped.measurements.count == total else {
             throw ConversionError.invalid("Incomplete mapped page sequence.")
@@ -218,7 +219,7 @@ enum ConversionEngine {
                     geometryStatus:p?.geometryStatus ?? "inferred",borderStatus:p?.borderStatus ?? "inferred",bleedStatus:p?.bleedStatus ?? "unknown")
             }
             pageSummaries.append(PageSummary(page:obs.page,kind:obs.kind,status:status,method:m.method,
-                reasonCodes:obs.diagnostics,panels:identities,maximumNormalizedEdgeError:obs.kind == "framed" ? m.maxError : nil))
+                reasonCodes:obs.diagnostics + (pageIssues.contains{$0.feature == "page size" && $0.category == "source"} ? ["page_size_fitted_to_dominant_trim"]:[]),panels:identities,maximumNormalizedEdgeError:obs.kind == "framed" ? m.maxError : nil))
         }
         // Aggregate by stable category/status/feature family, not numeric panel ordinal or prose.
         struct Key: Hashable { let category: String; let status: String; let feature: String }

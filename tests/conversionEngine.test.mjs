@@ -107,6 +107,10 @@ test("native unattended conversion engine",{timeout:240000},async(t)=>{
     for(const [file,name,pattern] of [["special-vector.pdf","mixed",/Mixed source page sizes/],["absent.pdf","missing",/readable local PDF/]]){
       const r=run(file,name);assert.equal(r.status,1);assert.match(r.stderr,pattern);absent(name);
     }
+    const fit=await inspect("special-vector.pdf","mixed-fit",["--page-sizes","fit"]);
+    assert.equal(fit.project.pageCount,3);
+    assert.ok(fit.report.issues.some(i=>i.feature==="page size"&&i.category==="source"&&i.status==="approximate"));
+    assert.ok(fit.summary.pages.some(p=>p.reasonCodes.includes("page_size_fitted_to_dominant_trim")));
     for(const i of [0,1,2]){
       const name="collision-"+i,p=paths(name);writeFileSync(p[i],"existing");
       const r=run("vector.pdf",name);assert.equal(r.status,1);assert.equal(readFileSync(p[i],"utf8"),"existing");

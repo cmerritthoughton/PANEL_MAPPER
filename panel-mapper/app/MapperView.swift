@@ -33,6 +33,8 @@ struct MapperView: View {
                     }.labelsHidden().pickerStyle(.segmented).frame(width:230)
                         .accessibilityLabel("Reading direction")
                 }
+                Toggle("Fit mixed page sizes to the dominant trim",isOn:$session.fitPageSizes)
+                    .help("Keep every page; proportionally fit and center differently sized pages, recording the adjustment. Turn off for strict trim matching.")
                 VStack(alignment:.leading,spacing:7) {
                     Text("Output folder").font(.headline)
                     HStack(spacing:10) {
