@@ -1,13 +1,13 @@
 # PM-03 — Rectilinear panel recognition
 
-Issue [#2](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/2). Implementation candidate for review/merge. It consumes the PM-02 decoder; output is compact recognition observations, **not a second editable file format**.
+Issue [#2](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/2). Merged in PR #15. It consumes the PM-02 decoder; output is compact recognition observations, **not a second editable file format**.
 
 ## Recognition boundary
 
 ```swift
 try LocalPDFDecoder.forEachPage(at: localPDFURL, cancelled: isCancelled) { page in
     let result = try PanelRecognizer.recognize(page, direction: .ltr, cancelled: isCancelled)
-    // Pass result to the future PM-04 shared project adapter.
+    // Pass result to the PM-04 shared project adapter.
 }
 ```
 
