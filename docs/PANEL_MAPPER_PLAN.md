@@ -78,3 +78,8 @@ Classify each limitation: recognition, shared representation, rendering/editing,
 - Determine contract migration/versioning, per-page geometry and handling of PDFs above the current page-count limit.
 - Establish realistic throughput/accuracy baseline against supplied or synthetic test pages.
 - Revisit whether a local analysis tab is warranted once the independent engine and handoff are demonstrated.
+
+
+## Owner-approved recognition-accuracy milestone (M1A)
+
+The working panel-only development candidate is not a student-ready product until the [M1A recognition accuracy gate](RECOGNITION_ACCURACY_MILESTONE.md) is passed. Establish a private, manually reviewed 20–30-page truth set and frozen development/holdout split; measure recognition vs ground truth separately from rendering/export drift. Improve adaptive resolution, borders/gutters, variable tiers and evidence scoring before balloon/lettering work. Recurring page layouts may provide weak evidence only, never override measurements. Confirm numeric targets before tuning after initial baseline; report unknowns and complex unsupported cases separately. No Creator modifications, no private book artifacts in Git, no silent fit or invented panels. #5 remains open until qualification and disconnected acceptance.

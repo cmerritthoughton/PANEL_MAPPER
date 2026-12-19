@@ -1,10 +1,10 @@
-# Panel Mapper engineering roadmap · M0–M6
+# Panel Mapper engineering roadmap · M0–M6 (including M1A)
 
-Status: planned, December 18, 2026. Live tracking epic: [#13](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/13). Product requirements: [PANEL_MAPPER_PLAN.md](PANEL_MAPPER_PLAN.md). Panel Foundry's top development priority is [I5 / #303](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/303). M0 implementation passed automated conformance; track actual completion in GitHub and record delivery evidence in this document only when shipped.
+Status: planned, December 18, 2026. Live tracking epic: [#13](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/13). Product requirements: [PANEL_MAPPER_PLAN.md](PANEL_MAPPER_PLAN.md). Panel Foundry's top development priority is [I5 / #303](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/303). M0 implementation passed automated conformance and actual graphical handoff. The owner approved M1A recognition accuracy as a separate milestone on December 18, 2026; track actual completion in GitHub and record delivery evidence in this document only when shipped.
 
 ## Architecture
 
-Separate local companion in its own repository, with no duplicate geometry/editor. PM-01 selects native Swift/Core Graphics for macOS first; see [runtime decision and benchmark](PANEL_MAPPER_RUNTIME.md). Final packaging validation remains PM-06. M0 contract is implemented and automated conformance passed; manual UI verification remains. The benchmark prototype is implemented. PM-02 native ingestion is merged ([PR #14](https://github.com/cmerritthoughton/PANEL_MAPPER/pull/14)); see [implementation and evidence](PDF_INGESTION.md). PM-03 recognition is merged ([PR #15](https://github.com/cmerritthoughton/PANEL_MAPPER/pull/15)); see [recognition evidence](PANEL_RECOGNITION.md). PM-04 editable export is merged ([PR #16](https://github.com/cmerritthoughton/PANEL_MAPPER/pull/16)), with graphical editor handoff acceptance still open; see [export evidence](PANEL_EXPORT.md). PM-05 native Swift/JavaScriptCore conversion is a tested review candidate; see [conversion evidence](CONVERSION_ENGINE.md). Native JavaScriptCore supersedes the prior blocked WebKit runtime probe. Graphical editor handoff and package qualification remain release gates.
+Separate local companion in its own repository, with no duplicate geometry/editor. PM-01 selects native Swift/Core Graphics for macOS first; see [runtime decision and benchmark](PANEL_MAPPER_RUNTIME.md). Final packaging validation remains PM-06. M0 contract is implemented; automated conformance and manual graphical synthetic UI handoff passed. The benchmark prototype is implemented. PM-02 native ingestion is merged ([PR #14](https://github.com/cmerritthoughton/PANEL_MAPPER/pull/14)); see [implementation and evidence](PDF_INGESTION.md). PM-03 recognition is merged ([PR #15](https://github.com/cmerritthoughton/PANEL_MAPPER/pull/15)); see [recognition evidence](PANEL_RECOGNITION.md). PM-04 editable export is merged ([PR #16](https://github.com/cmerritthoughton/PANEL_MAPPER/pull/16)), with graphical synthetic editor handoff verified; see [export evidence](PANEL_EXPORT.md). PM-05 native Swift/JavaScriptCore conversion is merged ([PR #17](https://github.com/cmerritthoughton/PANEL_MAPPER/pull/17)); see [conversion evidence](CONVERSION_ENGINE.md). Native JavaScriptCore supersedes the prior blocked WebKit runtime probe. A standalone app and initial gutter-first correction merged in PR #18. Student release remains gated by M1A recognition accuracy and independent disconnected acceptance; see [M1A milestone](RECOGNITION_ACCURACY_MILESTONE.md).
 
 ```
 Local PDF
@@ -24,13 +24,14 @@ Keep PDF decoding, recognition, conversion and persistence separate. Shared mode
 | --- | --- | --- | --- |
 | M0 · Foundation | Documented portable shared contract | Independent producer's art-free project opens, saves and reopens with geometry intact; legacy files continue to open. | — |
 | M1 · Panel-only MVP | Local conversion and edit handoff | Whole fixture books converted, exact page count, no source art, bounded processing, offline workflow, progress/cancel and diagnostics; clean synthetic panel geometry benchmark and user-authorized acceptance run. | M0 |
-| M2 · Complex geometry | Angled, overlapping, inset and inferred panels | Supported geometry editable; remaining gaps classified and logged. | M1 |
-| M3 · Balloon mapping | Editable balloon/caption bodies, tails and connections | Shapes import without invented dialogue; unsupported geometry logged. | M1 |
+| M1A · Recognition accuracy | Verified panel detection and export fidelity | Frozen manually annotated local benchmark, owner-confirmed targets, independent held-out test and no synthetic regressions; see [#20](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/20). | M1 working development candidate |
+| M2 · Complex geometry | Angled, overlapping, inset and inferred panels | Supported geometry editable; remaining gaps classified and logged. | M1A, M1 release |
+| M3 · Balloon mapping | Editable balloon/caption bodies, tails and connections | Shapes import without invented dialogue; unsupported geometry logged. | M1A, M1 release |
 | M4 · Lettering | Embedded PDF text, later local OCR | Text and supported emphasis/placement editable; OCR separately optional and benchmarked. | M3 |
-| M5 · Analysis | Fast deterministic statistics | Exact synthetic data; missing lettering is unknown, not zero. | M1; optional enrichment after M3/M4 |
-| M6 · Advanced analysis | Shot choices and perspective hypotheses | Prototype evaluation justifies any implementation; editable metadata when viable; ambiguity remains unknown. | M1/M5 for shots; M2 and shot evaluation for perspective |
+| M5 · Analysis | Fast deterministic statistics | Exact synthetic data; missing lettering is unknown, not zero. | M1A, M1 release; optional enrichment after M3/M4 |
+| M6 · Advanced analysis | Shot choices and perspective hypotheses | Prototype evaluation justifies any implementation; editable metadata when viable; ambiguity remains unknown. | M1A/M5 for shots; M2 and shot evaluation for perspective |
 
-**MVP ships after M1.** M2–M6 are not release blockers. M2, M3 and M5 may follow independently after M1; complex-specific balloon support can be refined once M2 is available. Do not add OCR, shot analysis, perspective or decorative contour tracing to the MVP scope.
+**MVP development candidate is implemented; student release requires M1 and M1A.** M2–M6 remain later features, not release blockers. M2, M3 and M5 may follow independently after both M1 release and M1A qualification; complex-specific balloon support can be refined once M2 is available. Do not add OCR, shot analysis, perspective or decorative contour tracing to the MVP scope.
 
 ## Issue register
 
@@ -42,15 +43,16 @@ Relative sizes S/M/L describe complexity, not hours or deadlines; P0 is the appr
 | PM-01 | [#304](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/304) | M1 | P1 | S | Fixture corpus, benchmark and runtime decision — built; benchmark and tests passed | I5 ([#303](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/303)) |
 | PM-02 | [#1](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/1) | M1 | P1 | M | Build bounded local PDF ingestion and coordinate normalization — merged and tested | I5 ([#303](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/303)), PM-01 ([#304](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/304)) |
 | PM-03 | [#2](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/2) | M1 | P1 | L | Detect straight-sided panels, gutters, margins and reading order — merged and tested | PM-01 ([#304](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/304)), PM-02 ([#1](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/1)) |
-| PM-04 | [#3](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/3) | M1 | P1 | L | Translate observed layouts into editable shared project files — merged; graphical handoff pending | I5 ([#303](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/303)), PM-02 ([#1](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/1)), PM-03 ([#2](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/2)) |
-| PM-05 | [#4](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/4) | M1 | P1 | M | Implement unattended batch conversion and compact diagnostics — tested candidate, review pending | PM-02 ([#1](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/1)), PM-03 ([#2](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/2)), PM-04 ([#3](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/3)) |
+| PM-04 | [#3](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/3) | M1 | P1 | L | Translate observed layouts into editable shared project files — merged; graphical synthetic handoff verified | I5 ([#303](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/303)), PM-02 ([#1](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/1)), PM-03 ([#2](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/2)) |
+| PM-05 | [#4](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/4) | M1 | P1 | M | Implement unattended batch conversion and compact diagnostics — merged and tested | PM-02 ([#1](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/1)), PM-03 ([#2](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/2)), PM-04 ([#3](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/3)) |
 | PM-06 | [#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5) | M1 | P1 | M | Ship local panel-only MVP and verify editor handoff | PM-01 ([#304](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/304)), PM-04 ([#3](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/3)), PM-05 ([#4](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/4)) |
-| PM-07 | [#6](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/6) | M2 | P2 | L | Expand mapping to complex geometry and edge cases | PM-06 ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)) |
-| PM-08 | [#7](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/7) | M3 | P2 | L | Map editable balloon bodies, captions, tails and connections | PM-06 ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)), I5 ([#303](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/303)) |
+| M1A | [#20](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/20) | M1A | P0 | L | Recognition accuracy — eight issues [#21–#28](RECOGNITION_ACCURACY_MILESTONE.md); RA-01 first | Existing M1 working candidate (not #5 closure) |
+| PM-07 | [#6](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/6) | M2 | P2 | L | Expand mapping to complex geometry and edge cases | PM-06 ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)), M1A ([#20](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/20)) |
+| PM-08 | [#7](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/7) | M3 | P2 | L | Map editable balloon bodies, captions, tails and connections | PM-06 ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)), I5 ([#303](https://github.com/cmerritthoughton/COMIC_FOUNDRY/issues/303)), M1A ([#20](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/20)) |
 | PM-09 | [#8](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/8) | M4 | P3 | M | Recover editable lettering from existing PDF text objects | PM-08 ([#7](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/7)), PM-02 ([#1](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/1)) |
 | PM-10 | [#9](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/9) | M4 | P3 | L | Add optional local OCR for scanned or outlined lettering | PM-09 ([#8](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/8)) |
-| PM-11 | [#10](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/10) | M5 | P2 | M | Compute inexpensive layout and lettering statistics | PM-06 ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)) |
-| PM-12 | [#11](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/11) | M6 | P4 | L | Evaluate local shot-choice recognition and write supported shot tags | PM-06 ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)), PM-11 ([#10](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/10)) |
+| PM-11 | [#10](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/10) | M5 | P2 | M | Compute inexpensive layout and lettering statistics | PM-06 ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)), M1A ([#20](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/20)) |
+| PM-12 | [#11](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/11) | M6 | P4 | L | Evaluate local shot-choice recognition and write supported shot tags | PM-06 ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)), PM-11 ([#10](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/10)), M1A ([#20](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/20)) |
 | PM-13 | [#12](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/12) | M6 | P4 | L | Evaluate local perspective reconstruction and export editable guides | PM-07 ([#6](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/6)), PM-12 ([#11](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/11)) |
 
 ## Critical path and work order
@@ -61,9 +63,10 @@ Relative sizes S/M/L describe complexity, not hours or deadlines; P0 is the appr
 4. PM-03: panel recognition; ordinary straight-sided layouts first.
 5. PM-04: translate measured geometry into real editable Panel Foundry projects.
 6. PM-05: unattended batch processing and compact diagnostic output.
-7. PM-06: local MVP packaging and full editor handoff.
+7. PM-06: local MVP packaging and full editor handoff (working candidate).
+8. M1A: local annotated baseline, adaptive recognition and competing evidence, export fidelity, independent held-out qualification ([RA-01–08](RECOGNITION_ACCURACY_MILESTONE.md)). Start from candidate; #5 closes only after M1A and offline acceptance.
 
-After the MVP release, expand geometry and balloon recognition first by educational utility and measured frequency. PM-11 can run as soon as M1 completes and does not require any OCR. PM-12 and PM-13 are evaluation-first, not commitments to expensive inference.
+After M1A passes and MVP releases, expand geometry and balloon recognition first by educational utility and measured frequency. PM-11 can run after M1A and M1 complete and does not require any OCR. PM-12 and PM-13 are evaluation-first, not commitments to expensive inference.
 
 ## Per-issue engineering cards
 
@@ -193,7 +196,7 @@ Prototype vanishing-direction and horizon estimation from line families within s
 - One focused PR per issue or tightly coupled pair, referencing its issue. Run shared contract, recognition and consumer conformance suites; update the actual delivery log with evidence. Future model changes must pass producer and consumer fixtures together.
 - No cloud, remote OCR/vision, API key or per-page language-model tokens. Verify offline workflow and package contents. Do not log source text or artwork beyond deliberately exported recognized lettering.
 - Diagnostics classify recognition failures versus representational gaps versus rendering/editing gaps. Use findings to prioritize discrete Panel Foundry issues with reproducible synthetic fixtures, never automatically post source content.
-- P0 must remain first. No new persistent model feature should preempt I5. M1 gates any public Panel Mapper release.
+- P0 must remain first. No new persistent model feature should preempt I5. M1 and M1A gate any public Panel Mapper release.
 
 
 ## Repository migration (December 18, 2026)

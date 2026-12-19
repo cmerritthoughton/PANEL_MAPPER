@@ -13,7 +13,9 @@ Independent, local analysis companion for Comic Panel Creator (Panel Foundry). I
 - [Editable project export and verification](docs/PANEL_EXPORT.md)
 - [Native unattended conversion engine](docs/CONVERSION_ENGINE.md)
 - [Standalone local MVP, installation and release gates](docs/LOCAL_MVP.md)
-- [Current issue: local MVP](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)
+- [M1A recognition accuracy milestone and provisional gates](docs/RECOGNITION_ACCURACY_MILESTONE.md) ([#20](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/20))
+- [Next work: local annotated benchmark and baseline (#21)](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/21)
+- [Pending local MVP release gate (#5)](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5)
 
 ## Development
 
