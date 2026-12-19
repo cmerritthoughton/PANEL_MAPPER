@@ -64,10 +64,10 @@ import SwiftUI
         let args = Array(CommandLine.arguments.dropFirst())
         if args.first == "--verify-package" {
             do {
-                guard args.count == 3, let script = Bundle.main.url(forResource:"panel-mapper-contract",withExtension:"js")
-                else { throw ConversionError.invalid("Usage: --verify-package input.pdf output.panel-foundry.zip") }
+                guard (args.count == 3 || (args.count == 4 && args[3] == "--fit-page-sizes")), let script = Bundle.main.url(forResource:"panel-mapper-contract",withExtension:"js")
+                else { throw ConversionError.invalid("Usage: --verify-package input.pdf output.panel-foundry.zip [--fit-page-sizes]") }
                 let result = try ConversionEngine.convert(input:URL(fileURLWithPath:args[1]),output:URL(fileURLWithPath:args[2]),
-                    contractScript:String(contentsOf:script,encoding:.utf8))
+                    contractScript:String(contentsOf:script,encoding:.utf8),fitPageSizes:args.count == 4)
                 print(String(decoding:try JSONEncoder().encode(result),as:UTF8.self))
                 return
             } catch {

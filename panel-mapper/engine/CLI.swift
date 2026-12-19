@@ -17,11 +17,11 @@ import Darwin
     static func stderr(_ message:String) { FileHandle.standardError.write(Data((message+"\n").utf8)) }
     static func run(_ token: CancellationToken) throws {
         let args = Array(CommandLine.arguments.dropFirst())
-        let usage = "Usage: panel-mapper <local.pdf> <output.panel-foundry.zip> [--direction ltr|rtl] [--title TITLE] [--contract local.js]"
+        let usage = "Usage: panel-mapper <local.pdf> <output.panel-foundry.zip> [--direction ltr|rtl] [--title TITLE] [--contract local.js] [--page-sizes strict|fit]"
         if args == ["--help"] { print(usage); return }
         guard args.count >= 2 else { throw ConversionError.invalid(usage) }
         let input = URL(fileURLWithPath:args[0]), output = URL(fileURLWithPath:args[1])
-        var direction = ReadingDirection.ltr, title = "Mapped comic"
+        var direction = ReadingDirection.ltr, title = "Mapped comic", fitPageSizes = false
         var contract = URL(fileURLWithPath:CommandLine.arguments[0]).standardizedFileURL.deletingLastPathComponent().appendingPathComponent("panel-mapper-contract.js")
         #if MAPPER_TESTING
         var failPage = 0, cancelPage = 0, cancelMappingPage = 0
@@ -36,6 +36,9 @@ import Darwin
                 guard let d = ReadingDirection(rawValue:value) else { throw ConversionError.invalid("Direction must be ltr or rtl.") }
                 direction=d
             case "--title": title=value
+            case "--page-sizes":
+                guard ["strict","fit"].contains(value) else { throw ConversionError.invalid("Page sizes must be strict or fit.") }
+                fitPageSizes = value == "fit"
             case "--contract": contract=URL(fileURLWithPath:value)
             #if MAPPER_TESTING
             case "--test-fail-page": failPage=Int(value) ?? 0
@@ -59,7 +62,7 @@ import Darwin
             }
             #endif
         }
-        let summary = try ConversionEngine.convert(input:input,output:output,contractScript:script,direction:direction,title:title,token:token,progress:progress,recognize:{ page,dir,cancelled in
+        let summary = try ConversionEngine.convert(input:input,output:output,contractScript:script,direction:direction,title:title,fitPageSizes:fitPageSizes,token:token,progress:progress,recognize:{ page,dir,cancelled in
             #if MAPPER_TESTING
             if page.metadata.page == failPage { throw ConversionError.invalid("Synthetic recognition failure.") }
             #endif

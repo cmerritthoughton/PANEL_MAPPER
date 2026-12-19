@@ -17,7 +17,7 @@ function preflight(pages,direction,rolesByPage){
   if(!rolesByPage||typeof rolesByPage!=="object"||Array.isArray(rolesByPage))throw new Error("Invalid source roles.");
   for(const [key,role] of Object.entries(rolesByPage))if(!/^[1-9]\d*$/.test(key)||+key>pages.length||!roles.has(role))throw new Error("Invalid source role or page.");
   for(const [i,p] of pages.entries()){
-    if(!p||p.page!==i+1||p.direction!==direction||![0,90,180,270].includes(p.rotation)||!["framed","blank","unframed"].includes(p.kind)
+    if(!p||p.page!==i+1||!Number.isFinite(p.widthPt)||!Number.isFinite(p.heightPt)||p.widthPt<=0||p.heightPt<=0||p.direction!==direction||![0,90,180,270].includes(p.rotation)||!["framed","blank","unframed"].includes(p.kind)
       ||!Array.isArray(p.panels)||p.panels.length>128||!Array.isArray(p.diagnostics)||p.diagnostics.length>64)
       throw err(i+1,"Invalid recognition observation or mixed reading direction.");
     if((p.kind==="blank"&&p.panels.length!==0)||(p.kind!=="blank"&&!p.panels.length))throw err(i+1,"Invalid panel count for page kind.");
@@ -34,6 +34,41 @@ function preflight(pages,direction,rolesByPage){
     if(!Array.isArray(p.gutters)||p.gutters.length>16384||p.gutters.some(g=>!g||!ids.has(g.from)||!ids.has(g.to)||g.from===g.to||!["x","y"].includes(g.axis)||!Number.isFinite(g.width)||g.width<0||g.width>1))throw err(i+1,"Invalid gutter observation.");
     if(p.role!==undefined&&!roles.has(p.role))throw err(i+1,"Invalid source role.");
   }
+}
+
+// Explicit, aspect-preserving fit into the most frequent physical trim.
+// The immutable PDF observations remain the source of truth for the report.
+// The canonical writer validates the fitted coordinate space, not a falsely
+// claimed mixed-size v4 source. Ties use the first encountered size.
+function preparePageSizes(pages,policy){
+  if(!["strict","fit"].includes(policy))throw new Error("Invalid page size policy.");
+  if(policy==="strict")return {pages,adjustments:new Map()};
+  const groups=[];
+  for(const p of pages){
+    let g=groups.find(g=>Math.abs(g.widthPt-p.widthPt)<=.01&&Math.abs(g.heightPt-p.heightPt)<=.01);
+    if(!g){g={widthPt:p.widthPt,heightPt:p.heightPt,count:0};groups.push(g);}
+    g.count++;
+  }
+  const target=groups.reduce((a,b)=>b.count>a.count?b:a);
+  const adjustments=new Map();
+  const fitted=pages.map(p=>{
+    if(Math.abs(p.widthPt-target.widthPt)<=.01&&Math.abs(p.heightPt-target.heightPt)<=.01)
+      return {...p,widthPt:target.widthPt,heightPt:target.heightPt};
+    const scale=Math.min(target.widthPt/p.widthPt,target.heightPt/p.heightPt);
+    const sx=p.widthPt*scale/target.widthPt,sy=p.heightPt*scale/target.heightPt;
+    const ox=(1-sx)/2,oy=(1-sy)/2;
+    const box=b=>({x:ox+b.x*sx,y:oy+b.y*sy,w:b.w*sx,h:b.h*sy});
+    const panels=p.panels.map(r=>({...r,bounds:box(r.bounds),
+      trimEdges:r.trimEdges.filter(e=>["left","right"].includes(e)?ox<=1e-8:oy<=1e-8)}));
+    const gutters=p.gutters.map(g=>({...g,width:g.width*(g.axis==="x"?sx:sy),
+      spanStart:(g.axis==="x"?oy:ox)+g.spanStart*(g.axis==="x"?sy:sx),
+      spanEnd:(g.axis==="x"?oy:ox)+g.spanEnd*(g.axis==="x"?sy:sx)}));
+    const margins=panels.length?{...outer(panels.map(r=>r.bounds)),status:p.margins?.status??"inferred"}:null;
+    adjustments.set(p.page,{sourceWidthPt:p.widthPt,sourceHeightPt:p.heightPt,
+      targetWidthPt:target.widthPt,targetHeightPt:target.heightPt,scale});
+    return {...p,widthPt:target.widthPt,heightPt:target.heightPt,panels,gutters,margins};
+  });
+  return {pages:fitted,adjustments};
 }
 
 function chooseFormat(api,pages,direction){
@@ -166,9 +201,11 @@ function inspect(api,project,obs){
 }
 
 export function createProjectAdapter(api){
-  function map(pages,{title="Mapped comic",direction=pages?.[0]?.direction??"ltr",rolesByPage={},isCancelled=()=>false,onPage=()=>{}}={}){
+  function map(pages,{title="Mapped comic",direction=pages?.[0]?.direction??"ltr",rolesByPage={},pageSizePolicy="strict",isCancelled=()=>false,onPage=()=>{}}={}){
     if(isCancelled())throw new Error("Mapping cancelled.");
     preflight(pages,direction,rolesByPage);
+    const prepared=preparePageSizes(pages,pageSizePolicy);
+    pages=prepared.pages;
     const format=chooseFormat(api,pages,direction);
     const project={version:api.PROJECT_VERSION,title:typeof title==="string"&&title.trim()?title.trim():"Mapped comic",
       pageCount:pages.length,format,composer:{...api.defaultComposer,panelStyles:{}},plans:{}};
@@ -177,6 +214,9 @@ export function createProjectAdapter(api){
     for(const obs of pages){
       if(isCancelled())throw new Error("Mapping cancelled.");
       const page=obs.page,boxes=obs.panels.map(p=>p.bounds);
+      const adjustment=prepared.adjustments.get(page);
+      if(adjustment)add(page,"page size","source","approximate",
+        `Original trim ${adjustment.sourceWidthPt} × ${adjustment.sourceHeightPt} pt proportionally fitted and centered in dominant trim ${adjustment.targetWidthPt} × ${adjustment.targetHeightPt} pt (scale ${adjustment.scale.toFixed(6)}); source rotation and index retained.`);
       for(const [i,p] of obs.panels.entries()){
         if(p.geometryStatus==="inferred")add(page,`panel ${i+1} geometry`,"recognition","inferred","Panel extent was inferred rather than measured.");
         if(p.borderStatus==="inferred")add(page,`panel ${i+1} border`,"recognition","inferred","Border presence is inferred rather than measured.");
@@ -242,12 +282,12 @@ export function createProjectAdapter(api){
     if(isCancelled())throw new Error("Mapping cancelled.");
     const canonical=api.validateMappedProject(project,pages);
     const report=api.validateMappingReport({version:1,pageCount:pages.length,issues});
-    return {project:canonical,report,measurements};
+    return {project:canonical,report,measurements,normalizedSource:pages.map(({page,widthPt,heightPt})=>({page,widthPt,heightPt}))};
   }
   function exportProject(pages,options={},when){
-    const mapped=map(pages,options);
+    const {normalizedSource,...mapped}=map(pages,options);
     if(options.isCancelled?.())throw new Error("Mapping cancelled.");
-    const archive=api.mappedProjectFile(mapped.project,when,pages);
+    const archive=api.mappedProjectFile(mapped.project,when,normalizedSource);
     if(options.isCancelled?.())throw new Error("Mapping cancelled.");
     return {...mapped,archive};
   }

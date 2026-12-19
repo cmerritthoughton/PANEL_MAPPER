@@ -101,6 +101,36 @@ test("unsupported tiling and partial bleed are explicit; output cannot overwrite
   } finally{rmSync(dir,{recursive:true,force:true});}
 });
 
+test("mixed sizes fit proportionally into dominant trim only when explicitly enabled",async()=>{
+  const pages=[
+    {...observation(1,[panel({x:0,y:0,w:1,h:1},0,{trimEdges:["left","right","top","bottom"]})]),widthPt:800,heightPt:600,rotation:180},
+    observation(2,[panel({x:.1,y:.1,w:.8,h:.8},0)]),
+    observation(3,[panel({x:.1,y:.1,w:.8,h:.8},0)])
+  ];
+  const original=json(pages);
+  assert.throws(()=>adapter.exportProject(pages,{},when),/Mixed source page sizes/);
+  const fitted=adapter.exportProject(pages,{pageSizePolicy:"fit"},when);
+  assert.deepEqual(pages,original);
+  assert.equal(fitted.project.pageCount,3);
+  assert.deepEqual(json(fitted.project.format.trim),{width:8,height:10});
+  const report=json(fitted.report);validateMappingReport(report);
+  const adjustments=report.issues.filter(i=>i.feature==="page size");
+  assert.equal(adjustments.length,1);assert.equal(adjustments[0].page,1);
+  assert.match(adjustments[0].reason,/800 × 600 pt.*576 × 720 pt.*0.720000/);
+  assert.ok(report.issues.some(i=>i.page===1&&i.feature.includes("bleed")&&i.status==="unsupported"));
+  const opened=await openProjectFile(fitted.archive);
+  assert.equal(opened.project.pageCount,3);assert.equal(opened.roughs.size,0);
+  assert.deepEqual([...await readZip(fitted.archive)].map(([k])=>k).sort(),["README.txt","project.json"]);
+  assert.ok([1,2,3].every(p=>resolvedPageGeometry(opened.project,p).panels.length===1));
+  // The first outlier cannot choose the format; a genuine tie uses first.
+  const tied=adapter.exportProject(pages.slice(0,2),{pageSizePolicy:"fit"},when);
+  assert.deepEqual(json(tied.project.format.trim),{width:800/72,height:600/72});
+  // Uniform input remains exactly the same project under either policy.
+  const uniform=[observation(1,[panel({x:.1,y:.1,w:.8,h:.8},0)])];
+  assert.deepEqual(json(adapter.exportProject(uniform,{},when).project),json(adapter.exportProject(uniform,{pageSizePolicy:"fit"},when).project));
+  assert.throws(()=>adapter.exportProject([{...uniform[0],widthPt:-1}],{pageSizePolicy:"fit"},when),/Invalid recognition/);
+});
+
 test("whole synthetic books: vector, raster, RTL, 250 pages, rotated/wide, mixed-size rejection",{timeout:240000},async(t)=>{
   const dir=mkdtempSync(join(tmpdir(),"pm-export-corpus-"));
   try {

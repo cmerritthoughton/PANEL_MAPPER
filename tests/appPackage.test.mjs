@@ -56,5 +56,12 @@ test("signed standalone macOS package, extracted production engine and editable 
     const mixed=join(dir,"mixed.panel-foundry.zip");
     const r=run(binary,["--verify-package",join(dir,"special-vector.pdf"),mixed]);
     assert.notEqual(r.status,0);assert.match(r.stderr,/Mixed source page sizes/);assert.ok(!existsSync(mixed));
+    const fitted=JSON.parse(ok(run(binary,["--verify-package",join(dir,"special-vector.pdf"),mixed,"--fit-page-sizes"])));
+    assert.equal(fitted.pageCount,3);
+    assert.equal((await openProjectFile(readFileSync(mixed))).project.pageCount,3);
+    const fitReport=JSON.parse(readFileSync(join(dir,"mixed.panel-mapper-report.json")));
+    validateMappingReport(fitReport);
+    assert.ok(fitReport.issues.some(i=>i.feature==="page size"&&i.category==="source"));
+    assert.ok(fitted.pages.some(p=>p.reasonCodes.includes("page_size_fitted_to_dominant_trim")));
   }finally{rmSync(dir,{recursive:true,force:true});}
 });

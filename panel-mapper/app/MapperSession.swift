@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
     @Published private(set) var folder: URL?
     @Published var stem = ""
     @Published var direction = ReadingDirection.ltr
+    @Published var fitPageSizes = true
     @Published private(set) var busy = false
     @Published private(set) var cancelling = false
     @Published private(set) var phase = "Ready"
@@ -96,6 +97,7 @@ import UniformTypeIdentifiers
             let output = try Self.output(in:folder,stem:stem)
             let title = String(output.lastPathComponent.dropLast(".panel-foundry.zip".count))
             let direction = self.direction
+            let fitPageSizes = self.fitPageSizes
             let jobToken = CancellationToken()
             token = jobToken; busy = true; cancelling = false; fraction = 0
             indeterminate = true; phase = "Opening PDF…"; message = "Reading local document."
@@ -110,7 +112,7 @@ import UniformTypeIdentifiers
                 do {
                     let script = try String(contentsOf:contractURL,encoding:.utf8)
                     result = .success(try ConversionEngine.convert(input:input,output:output,contractScript:script,
-                        direction:direction,title:title,token:jobToken,progress:{ event in
+                        direction:direction,title:title,fitPageSizes:fitPageSizes,token:jobToken,progress:{ event in
                             DispatchQueue.main.async { [weak self] in self?.update(event,token:jobToken) }
                         }))
                 } catch { result = .failure(error) }
@@ -142,7 +144,8 @@ import UniformTypeIdentifiers
         case .success(let value):
             summary = value; completedURL = output; fraction = 1; phase = "Mapping complete"
             let flagged = value.pages.filter { $0.status != "observed" }.count
-            message = "\(value.pageCount) pages saved · \(flagged) flagged for review"
+            let fitted = value.pages.filter { $0.reasonCodes.contains("page_size_fitted_to_dominant_trim") }.count
+            message = "\(value.pageCount) pages saved · \(flagged) flagged for review" + (fitted>0 ? " · \(fitted) resized to fit":"")
         case .failure(let error): finishError(error)
         }
         onTerminal?()

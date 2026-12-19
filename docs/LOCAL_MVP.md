@@ -37,3 +37,8 @@ Development candidate only. Do not promote as student-ready until the offline an
 ### Follow-up: standard-grid recognition correction
 
 The original real-book run above is retained as the baseline, not the latest result. Following owner feedback, an independent gutter-first raster pass now recovers explicit grid structure even when dense artwork exhausts the rectangle-run budget. Five pages that were previously mapped as two or three panels now export as true 2×4 grids, and the next two as true 2×3 grids. Native fallback layouts decreased from 22 to 3 pages; 35/35 pages retained, 0 recovered errors. See [recognition evidence](PANEL_RECOGNITION.md). A new candidate can be built into `dist/recognition-grid`; existing package and map remain untouched for comparison. No manual whole-book ground truth, and complex pages/margin fidelity still need work.
+
+
+### Follow-up: mixed-size books
+
+The owner approved proportionally fitting differently sized pages to the dominant trim rather than refusing the entire book. **Fit mixed page sizes to the dominant trim** is on by default in the desktop app; deselect for strict matching. A 106-page authorized local book with two larger pages converted successfully in 2.57 s, both size changes explicitly reported, no dropped pages or source changes. Its recognition quality is not yet validated. The updated app/ZIP can be built into `dist/mixed-page-sizes`; see [fit policy](PANEL_EXPORT.md).
