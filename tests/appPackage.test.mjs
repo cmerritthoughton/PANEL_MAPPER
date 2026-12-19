@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,rmSync,readFileSync,existsSync,readdirSync} from "node:fs";
+import {mkdtempSync,rmSync,readFileSync,writeFileSync,existsSync,readdirSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {spawnSync} from "node:child_process";
 import {buildApp} from "../panel-mapper/app/build.mjs";
-import {generateCorpus} from "../panel-mapper/bench/corpus.mjs";
+import {generateCorpus,makePDF,denseGridCases} from "../panel-mapper/bench/corpus.mjs";
 const checkout=process.env.PANEL_FOUNDRY_CHECKOUT;
 const {openProjectFile,readZip}=await import(pathToFileURL(resolve(checkout,"app/projectFile.ts")).href);
 const {resolvedPageGeometry,validateMappingReport}=await import(pathToFileURL(resolve(checkout,"app/projectContract.ts")).href);
@@ -38,6 +38,21 @@ test("signed standalone macOS package, extracted production engine and editable 
       assert.deepEqual(readFileSync(zip),bytes);
       t.diagnostic(`${doc.id}: ${data.pageCount} pages, ${data.elapsedMs.toFixed(1)} ms, ${data.peakRSSMiB.toFixed(2)} MiB`);
     }
+    // Dense raster panels must make it through the actual native project
+    // writer as the intended topology, not merely an equal-count fallback.
+    const dense=join(dir,"dense-grid.pdf"),denseZip=join(dir,"dense-grid.panel-foundry.zip");
+    writeFileSync(dense,makePDF(denseGridCases,true));
+    const result=JSON.parse(ok(run(binary,["--verify-package",dense,denseZip])));
+    const project=(await openProjectFile(readFileSync(denseZip))).project;
+    assert.equal(project.pageCount,denseGridCases.length);
+    for(const [i,[cols,rows]] of [[2,4],[2,3],[3,4]].entries()){
+      const grid=project.plans[i+1].grid;
+      assert.equal(grid.cols,cols);assert.equal(grid.rows,rows);
+      assert.equal(new Set(grid.cells).size,cols*rows);
+      assert.equal(resolvedPageGeometry(project,i+1).panels.length,cols*rows);
+      assert.notEqual(result.pages[i].method,"fallback");
+    }
+    assert.equal(resolvedPageGeometry(project,4).panels.length,6);
     const mixed=join(dir,"mixed.panel-foundry.zip");
     const r=run(binary,["--verify-package",join(dir,"special-vector.pdf"),mixed]);
     assert.notEqual(r.status,0);assert.match(r.stderr,/Mixed source page sizes/);assert.ok(!existsSync(mixed));

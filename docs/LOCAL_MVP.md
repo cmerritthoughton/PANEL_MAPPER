@@ -33,3 +33,7 @@ Build into a new folder if the app or ZIP already exists. The package includes t
 - [ ] Notarized distribution and other architectures/OS versions, if chosen for public release.
 
 Development candidate only. Do not promote as student-ready until the offline and quality gates are resolved.
+
+### Follow-up: standard-grid recognition correction
+
+The original real-book run above is retained as the baseline, not the latest result. Following owner feedback, an independent gutter-first raster pass now recovers explicit grid structure even when dense artwork exhausts the rectangle-run budget. Five pages that were previously mapped as two or three panels now export as true 2×4 grids, and the next two as true 2×3 grids. Native fallback layouts decreased from 22 to 3 pages; 35/35 pages retained, 0 recovered errors. See [recognition evidence](PANEL_RECOGNITION.md). A new candidate can be built into `dist/recognition-grid`; existing package and map remain untouched for comparison. No manual whole-book ground truth, and complex pages/margin fidelity still need work.
