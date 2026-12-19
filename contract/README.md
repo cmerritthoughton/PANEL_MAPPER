@@ -15,3 +15,5 @@ PM-04 adds `executable-upstream.json`, a SHA-256 manifest of the exact transitiv
     PANEL_FOUNDRY_CHECKOUT=/path/to/ComicFoundry npm run mapper:contract -- /tmp/panel-mapper-contract.js
 
 No Creator application assets are bundled; the runtime does not need Node, npm, a Creator source checkout, or a network connection. `test:interop` includes native recognition-to-export tests and the canonical editor-model open/edit/save/reopen sequence. No changes are made to the upstream checkout. See [export evidence](../docs/PANEL_EXPORT.md) for limitations and the separate WebKit smoke test.
+
+PM-05 uses the same executable bundle in a native JavaScriptCore context; no separate WebKit process is required. The converter retains the canonical report v1 unchanged and emits a separate Mapper-only run summary. See [native engine](../docs/CONVERSION_ENGINE.md) for the developer build and test.
