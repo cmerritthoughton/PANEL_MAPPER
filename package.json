@@ -7,7 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "test": "node --test tests/panelMapperBenchmark.test.mjs tests/pdfIngestion.test.mjs tests/panelRecognition.test.mjs",
+    "test": "node --test tests/panelMapperBenchmark.test.mjs tests/pdfIngestion.test.mjs tests/panelRecognition.test.mjs tests/accuracyBenchmark.test.mjs",
     "test:interop": "node --test tests/contractInterop.test.mjs tests/projectExport.test.mjs tests/conversionEngine.test.mjs tests/appPackage.test.mjs",
     "mapper:fixtures": "node panel-mapper/bench/corpus.mjs",
     "mapper:recognition": "node panel-mapper/bench/recognition.mjs",
@@ -17,6 +17,8 @@
     "test:conversion": "node --test tests/conversionEngine.test.mjs",
     "mapper:build": "node panel-mapper/engine/build.mjs",
     "mapper:app": "node panel-mapper/app/build.mjs",
-    "test:app": "node --test tests/appPackage.test.mjs"
+    "test:app": "node --test tests/appPackage.test.mjs",
+    "mapper:accuracy": "node panel-mapper/bench/accuracy.mjs",
+    "mapper:accuracy-review": "node panel-mapper/bench/review.mjs"
   }
 }
