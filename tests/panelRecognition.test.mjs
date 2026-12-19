@@ -4,7 +4,7 @@ import {mkdtempSync,writeFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {spawnSync} from "node:child_process";
-import {generateCorpus,makePDF,denseGridCases} from "../panel-mapper/bench/corpus.mjs";
+import {generateCorpus,makePDF,denseGridCases,cases as cleanCases} from "../panel-mapper/bench/corpus.mjs";
 import {iou} from "../panel-mapper/bench/metrics.mjs";
 import {compileRecognition,recognize,evaluate,expectedOrder} from "../panel-mapper/bench/recognition.mjs";
 import {PdfWriter} from "../fixtures/pdfWriter.ts";
@@ -108,6 +108,35 @@ test("production panel recognizer", {skip:process.platform!=="darwin"},async t=>
           assert.ok(observed.panels.every(p=>p.borderPresent));
         }
       }
+    });
+    await t.test("explicit raster scales preserve displayed coordinates, rotation, and pixel bounds",()=>{
+      const f=join(dir,"scaled.pdf");
+      const cases=[{...cleanCases[3]},{...cleanCases[4],rotation:90,cropOffset:[19,31]}];
+      writeFileSync(f,makePDF(cases,true));
+      const base=recognize(binary,f,"ltr",["baseline"]);
+      for(const [mode,factor] of [["scale150",1.5],["scale200",2]]){
+        const r=recognize(binary,f,"ltr",[mode]);
+        for(const [i,p] of r.pages.entries()){
+          const q=base.pages[i],pass=r.rasterPasses[i][0],old=base.rasterPasses[i][0];
+          assert.equal(p.rotation,q.rotation);assert.equal(p.widthPt,q.widthPt);assert.equal(p.heightPt,q.heightPt);
+          assert.ok(Math.abs(pass.width-old.width*factor)<=1);assert.ok(Math.abs(pass.height-old.height*factor)<=1);
+          assert.ok(Math.max(pass.width,pass.height)<=2048);
+          assert.equal(p.panels.length,q.panels.length);
+          for(const [j,panel] of p.panels.entries())assert.ok(iou(panel.bounds,q.panels[j].bounds)>=.95,mode);
+        }
+      }
+      const active=recognize(binary,f);
+      assert.deepEqual(active.pages,base.pages,"uniform grids need no retry");
+      assert.ok(active.rasterPasses.every(p=>p.length===1));
+      const selected=recognize(binary,f,"ltr",["scale150","--pages=2"]);
+      assert.deepEqual(selected.pages.map(p=>p.page),[2]);
+      assert.equal(selected.rasterPasses.length,1);
+      const invalid=spawnSync(binary,["ltr",f,"--pages=99"],{encoding:"utf8"});
+      assert.notEqual(invalid.status,0);
+    });
+    await t.test("refinement accepts only independently corroborated cuts and rejects lost cells",()=>{
+      const r=spawnSync(binary,["--test-refinement"],{encoding:"utf8"});
+      assert.equal(r.status,0,r.stderr);assert.equal(r.stdout.trim(),"ok");
     });
     await t.test("candidate/line limits and cancellation finish without claiming a completed job",()=>{
       const f=join(dir,"dense.pdf");

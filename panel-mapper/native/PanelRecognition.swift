@@ -68,6 +68,15 @@ private struct LineRun {
     var center: Double { Double(first+last)/2+0.5 }
 }
 
+enum RecognitionResolution: String {
+    case baseline, scale150, scale200, adaptive
+    var multiplier: Double { self == .scale150 ? 1.5 : self == .scale200 ? 2 : 1 }
+}
+struct RasterPassMeasurement: Codable {
+    let width: Int, height: Int
+    let multiplier: Double
+}
+
 enum PanelRecognizer {
     // Limits are per page, independent of the ingestion limits.
     static let maxCandidates=512
@@ -75,7 +84,138 @@ enum PanelRecognizer {
     static let maxPanels=128
 
     static func recognize(_ page: DecodedPage, direction: ReadingDirection = .ltr,
-                          cancelled: () -> Bool = { false }) throws -> PageRecognition {
+                          cancelled: () -> Bool = { false },
+                          resolution: RecognitionResolution = .adaptive,
+                          onRasterPass: (RasterPassMeasurement) -> Void = { _ in }) throws -> PageRecognition {
+        if resolution != .adaptive {
+            return try recognizePass(page,direction:direction,cancelled:cancelled,resolution:resolution,onRasterPass:onRasterPass)
+        }
+        let first=try recognizePass(page,direction:direction,cancelled:cancelled,resolution:.baseline,onRasterPass:onRasterPass)
+        // A large cell next to several smaller, aligned cells can conceal an
+        // unresolved gutter. Do not retry complete uniform grids merely because
+        // their artwork consumed the rectangle line budget.
+        guard first.kind=="framed",first.diagnostics.contains("gutter_partition_recovered"),
+              hasMixedSpan(first.panels.map(\.bounds)) else { return first }
+        if cancelled() { throw PDFIngestionError.cancelled }
+        let second:PageRecognition
+        do {
+            second=try recognizePass(page,direction:direction,cancelled:cancelled,resolution:.scale150,onRasterPass:onRasterPass)
+        } catch PDFIngestionError.cancelled {
+            throw PDFIngestionError.cancelled
+        } catch {
+            if cancelled() { throw PDFIngestionError.cancelled }
+            return PageRecognition(page:first.page,widthPt:first.widthPt,heightPt:first.heightPt,
+                rotation:first.rotation,direction:first.direction,kind:first.kind,panels:first.panels,
+                margins:first.margins,gutters:first.gutters,diagnostics:first.diagnostics+["analysis_retry_150","analysis_retry_failed_retained_baseline"],
+                rasterUsed:first.rasterUsed)
+        }
+        if cancelled() { throw PDFIngestionError.cancelled }
+        if second.diagnostics.contains("gutter_partition_recovered"),
+           let refined=corroboratedRefinement(first.panels.map(\.bounds),second.panels.map(\.bounds)) {
+            let candidates=refined.map { bounds in
+                let evidence=first.panels.first(where:{$0.bounds==bounds})?.evidence
+                    ?? second.panels.first(where:{$0.bounds==bounds})?.evidence ?? "raster"
+                return Candidate(bounds:bounds,evidence:evidence)
+            }
+            return framedResult(page.metadata,direction:direction,selected:candidates,
+                diagnostics:first.diagnostics+["analysis_retry_150","analysis_retry_accepted"],rasterUsed:true)
+        }
+        return PageRecognition(page:first.page,widthPt:first.widthPt,heightPt:first.heightPt,
+            rotation:first.rotation,direction:first.direction,kind:first.kind,panels:first.panels,
+            margins:first.margins,gutters:first.gutters,
+            diagnostics:first.diagnostics+["analysis_retry_150","analysis_retry_retained_baseline"],
+            rasterUsed:first.rasterUsed)
+    }
+
+    // Structural uncertainty signal, not a learned template: one rectangle
+    // shares a side with at least two distinct non-overlapping neighboring cells.
+    static func hasMixedSpan(_ boxes:[PanelBounds])->Bool {
+        for (i,a) in boxes.enumerated() {
+            for vertical in [true,false] {
+                for leading in [true,false] {
+                    let lo=vertical ? a.y:a.x,hi=vertical ? a.bottom:a.right
+                    let edge=vertical ? (leading ? a.x:a.right):(leading ? a.y:a.bottom)
+                    let neighbors=boxes.enumerated().compactMap { (j,b)->(Double,Double)? in
+                        guard i != j else { return nil }
+                        let opposite=vertical ? (leading ? b.right:b.x):(leading ? b.bottom:b.y)
+                        let gap=leading ? edge-opposite:opposite-edge
+                        let low=vertical ? b.y:b.x,high=vertical ? b.bottom:b.right
+                        guard gap >= -0.004,gap <= 0.04,
+                              low >= lo-0.012,high <= hi+0.012,high-low < (hi-lo)*0.85,
+                              min(hi,high)-max(lo,low)>0.03 else { return nil }
+                        return (low,high)
+                    }.sorted{$0.0<$1.0}
+                    if neighbors.count>=2 && neighbors.last!.0>=neighbors.first!.1-0.004 { return true }
+                }
+            }
+        }
+        return false
+    }
+
+    // A retry may split existing cells, but may not merge, remove, shift or
+    // invent an unrelated region. Every refined cell has exactly one parent;
+    // its siblings must preserve the parent's outer span and most of its area.
+    static func corroboratedRefinement(_ old:[PanelBounds],_ next:[PanelBounds])->[PanelBounds]? {
+        guard !old.isEmpty,next.count>old.count,next.count<=maxPanels else { return nil }
+        var groups=Array(repeating:[PanelBounds](),count:old.count)
+        for b in next {
+            let parents=old.indices.filter{old[$0].contains(b,tolerance:0.012) && old[$0].intersection(b)/b.area>=0.96}
+            guard parents.count==1 else { return nil }
+            groups[parents[0]].append(b)
+        }
+        var result:[PanelBounds]=[]
+        for (i,a) in old.enumerated() {
+            let cells=groups[i]
+            guard !cells.isEmpty else { return nil }
+            if cells.count==1 {
+                guard a.iou(cells[0])>=0.90 else { return nil }
+                result.append(a)
+                continue
+            }
+            // Extra cells must also continue an independently observed gutter
+            // in the neighboring baseline tier/column. Otherwise interior art
+            // can create a convincing, but entirely spurious, new cut.
+            let horizontal=cells.allSatisfy{abs($0.x-a.x)<=0.012 && abs($0.right-a.right)<=0.012}
+            let vertical=cells.allSatisfy{abs($0.y-a.y)<=0.012 && abs($0.bottom-a.bottom)<=0.012}
+            guard horizontal != vertical else { result.append(a);continue }
+            let ordered=cells.sorted{horizontal ? $0.y<$1.y:$0.x<$1.x}
+            func corroborated(_ cut:Double)->Bool {
+                for leading in [true,false] {
+                    let edge=horizontal ? (leading ? a.x:a.right):(leading ? a.y:a.bottom)
+                    let neighbors=old.enumerated().compactMap { (j,b)->(Double,Double)? in
+                        guard i != j else { return nil }
+                        let opposite=horizontal ? (leading ? b.right:b.x):(leading ? b.bottom:b.y)
+                        let gap=leading ? edge-opposite:opposite-edge
+                        guard gap >= -0.004,gap <= 0.04 else { return nil }
+                        return horizontal ? (b.y,b.bottom):(b.x,b.right)
+                    }
+                    for u in neighbors { for v in neighbors where v.0>=u.1-0.004 && v.0-u.1<=0.04 {
+                        if abs((u.1+v.0)/2-cut)<=0.012 { return true }
+                    }}
+                }
+                return false
+            }
+            var aligned=true
+            for j in 1..<ordered.count {
+                let before=horizontal ? ordered[j-1].bottom:ordered[j-1].right
+                let after=horizontal ? ordered[j].y:ordered[j].x
+                if after<before-0.004 || !corroborated((before+after)/2) { aligned=false;break }
+            }
+            guard aligned else { result.append(a);continue }
+            guard abs(cells.map(\.x).min()!-a.x)<=0.012,abs(cells.map(\.y).min()!-a.y)<=0.012,
+                  abs(cells.map(\.right).max()!-a.right)<=0.012,abs(cells.map(\.bottom).max()!-a.bottom)<=0.012,
+                  cells.reduce(0.0,{$0+a.intersection($1)})/a.area>=0.85 else { return nil }
+            for j in cells.indices { for k in cells.indices where k>j {
+                guard cells[j].intersection(cells[k]) <= min(cells[j].area,cells[k].area)*0.01 else { return nil }
+            }}
+            result.append(contentsOf:ordered)
+        }
+        return result.count>old.count ? result:nil
+    }
+
+    private static func recognizePass(_ page: DecodedPage,direction:ReadingDirection,
+                                      cancelled:()->Bool,resolution:RecognitionResolution,
+                                      onRasterPass:(RasterPassMeasurement)->Void)throws->PageRecognition {
         if cancelled() { throw PDFIngestionError.cancelled }
         var diagnostics:[String]=[]
         let vector=vectorCandidates(page.vector)
@@ -86,7 +226,12 @@ enum PanelRecognizer {
             || page.vector.paths.count > vector.candidates.count
         var raster=RasterEvidence()
         if rasterUsed {
-            raster=try page.withRaster { try rasterCandidates($0,cancelled:cancelled) }
+            raster=try page.withRaster(analysisScale:resolution.multiplier) { r in
+                let baseLong=min(1000,max(page.metadata.widthPt,page.metadata.heightPt))
+                let factor=Double(max(r.width,r.height))/max(1,baseLong.rounded())
+                onRasterPass(RasterPassMeasurement(width:r.width,height:r.height,multiplier:factor))
+                return try rasterCandidates(r,scale:factor,cancelled:cancelled)
+            }
             if raster.limited { diagnostics.append("raster_line_limit") }
         }
         if page.vector.incomplete { diagnostics.append("incomplete_vector_evidence") }
@@ -135,6 +280,12 @@ enum PanelRecognizer {
                 diagnostics:diagnostics+["unframed_region_inferred","unframed_extent_and_edge_contact_uncertain"],rasterUsed:rasterUsed)
         }
 
+        return framedResult(metadata,direction:direction,selected:selected,diagnostics:diagnostics,rasterUsed:rasterUsed)
+    }
+
+    private static func framedResult(_ metadata:SourcePageMetadata,direction:ReadingDirection,
+                                     selected:[Candidate],diagnostics inputDiagnostics:[String],rasterUsed:Bool)->PageRecognition {
+        var diagnostics=inputDiagnostics
         var ambiguous=false
         let ordered=readingOrder(selected,direction:direction,ambiguous:&ambiguous)
         if ambiguous { diagnostics.append("reading_order_inferred_no_clear_gutter") }
@@ -179,8 +330,9 @@ enum PanelRecognizer {
         return (out,false)
     }
 
-    private static func rasterCandidates(_ raster: RasterView, cancelled: () -> Bool) throws -> RasterEvidence {
+    private static func rasterCandidates(_ raster: RasterView, scale: Double, cancelled: () -> Bool) throws -> RasterEvidence {
         let w=raster.width,h=raster.height
+        func px(_ n:Int)->Int { max(1,Int((Double(n)*scale).rounded())) }
         var result=RasterEvidence()
         if w<12 || h<12 { result.limited=true; return result }
         func dark(_ x:Int,_ y:Int) -> Bool {
@@ -189,7 +341,7 @@ enum PanelRecognizer {
         // Extract thin horizontal runs, allowing one-pixel scan gaps. Thick saturated
         // bands are not stroke borders. Cap line accumulation before pairwise search.
         var active:[LineRun]=[], lines:[LineRun]=[]
-        let minRun=max(8,Int(Double(w)*0.055)), maxThickness=max(5,Int(Double(h)*0.013))
+        let minRun=max(px(8),Int(Double(w)*0.055)), maxThickness=max(px(5),Int(Double(h)*0.013))
         var ink=0, topInk=0,bottomInk=0,leftInk=0,rightInk=0
         let edgeBand=max(1,min(w,h)/100)
         for y in 0..<h {
@@ -219,11 +371,11 @@ enum PanelRecognizer {
                 x+=1
                 while x<w {
                     if dark(x,y) { end=x }
-                    if x-end>2 { break }
+                    if x-end>px(2) { break }
                     x+=1
                 }
                 if end-a+1<minRun { continue }
-                if let i=active.firstIndex(where:{$0.last==y-1 && abs($0.start-a)<=3 && abs($0.end-end)<=3}) {
+                if let i=active.firstIndex(where:{$0.last==y-1 && abs($0.start-a)<=px(3) && abs($0.end-end)<=px(3)}) {
                     active[i].last=y
                 } else if active.count<maxLines { active.append(LineRun(start:a,end:end,first:y,last:y)) }
                 else { result.limited=true; break }
@@ -237,14 +389,14 @@ enum PanelRecognizer {
         result.edgeInk=edgeTests.filter{Double($0.1)/Double(edgeBand*$0.2)>=0.08}.map{$0.0}
         // Independent of the bounded rectangle-run list: never lose the page's
         // structural gutters merely because texture filled that list.
-        result.partition=try gutterPartition(raster,cancelled:cancelled)
+        result.partition=try gutterPartition(raster,scale:scale,cancelled:cancelled)
         lines.sort{$0.center<$1.center}
         func support(_ x:Int,_ a:Int,_ b:Int) -> Double {
             let step=max(1,(b-a)/100)
             var good=0,n=0,gap=0,longestGap=0
             for y in stride(from:a,through:b,by:step) {
                 n+=1
-                if (-3...3).contains(where:{dark(x+$0,y)}) { good+=1; gap=0 }
+                if (-px(3)...px(3)).contains(where:{dark(x+$0,y)}) { good+=1; gap=0 }
                 else { gap+=1; longestGap=max(longestGap,gap) }
             }
             return n>0 && longestGap<=max(1,n/40) ? Double(good)/Double(n):0
@@ -253,7 +405,7 @@ enum PanelRecognizer {
             if i%8==0 && cancelled() { throw PDFIngestionError.cancelled }
             for j in lines.indices where j>i {
                 let a=lines[i],b=lines[j]
-                if b.center-a.center<Double(h)*0.06 || abs(a.start-b.start)>4 || abs(a.end-b.end)>4 { continue }
+                if b.center-a.center<Double(h)*0.06 || abs(a.start-b.start)>px(4) || abs(a.end-b.end)>px(4) { continue }
                 let left=(a.start+b.start)/2,right=(a.end+b.end)/2
                 if support(left,Int(a.center),Int(b.center))<0.97 || support(right,Int(a.center),Int(b.center))<0.97 { continue }
                 // Run centers are stroke center estimates, independent of panel width.
@@ -288,20 +440,22 @@ enum PanelRecognizer {
             }
         }
     }
-    private static func gutterPartition(_ raster:RasterView,cancelled:()->Bool)throws->[Candidate] {
+    private static func gutterPartition(_ raster:RasterView,scale:Double,cancelled:()->Bool)throws->[Candidate] {
         let w=raster.width,h=raster.height
+        func px(_ n:Int)->Int { max(1,Int((Double(n)*scale).rounded())) }
         func dark(_ x:Int,_ y:Int)->Bool { raster.bytes[y*raster.stride+x]<185 }
         // A narrow support strip tolerates minor hand-drawn waviness and
         // antialiasing, but the gutter itself must be visibly low in ink.
-        func profile(_ box:PixelBox,_ horizontal:Bool)->AxisProfile {
+        func profile(_ box:PixelBox,_ horizontal:Bool)throws->AxisProfile {
             let lo=horizontal ? box.t:box.l,hi=horizontal ? box.b:box.r
             let a=horizontal ? box.l:box.t,b=horizontal ? box.r:box.b
             var ink:[Double]=[],support:[Double]=[]
             for i in lo...hi {
+                if i%16==0 && cancelled() { throw PDFIngestionError.cancelled }
                 var raw=0,near=0
                 for j in a...b {
                     if horizontal ? dark(j,i):dark(i,j) { raw+=1 }
-                    if (-3...3).contains(where:{ d in
+                    if (-px(3)...px(3)).contains(where:{ d in
                         let k=i+d
                         return k>=0 && k<(horizontal ? h:w) && (horizontal ? dark(j,k):dark(k,j))
                     }) { near+=1 }
@@ -314,26 +468,26 @@ enum PanelRecognizer {
         // Only framed interiors qualify for this pass. Require a quiet margin
         // and a long outer frame stroke close beyond it on both axes.
         func outer(_ p:AxisProfile)->(Int,Int)? {
-            let size=p.high-p.low+1,reach=max(8,Int(Double(size)*0.20))
+            let size=p.high-p.low+1,reach=max(px(8),Int(Double(size)*0.20))
             func edge(_ leading:Bool)->Int? {
                 let indices=leading ? Array(p.low...min(p.high,p.low+reach)):Array((max(p.low,p.high-reach)...p.high).reversed())
                 for i in indices {
                     guard p.value(i)>0.32,p.line(i)>0.66 else { continue }
-                    let before=leading ? (i-8)...(i-2):(i+2)...(i+8)
+                    let before=leading ? (i-px(8))...(i-px(2)):(i+px(2))...(i+px(8))
                     let samples=before.filter{$0>=p.low && $0<=p.high}
-                    guard samples.count>=4,samples.filter({p.value($0)<0.07}).count>=4 else { continue }
-                    return p.peak(max(p.low,i-2),min(p.high,i+2),towardHigh:!leading)
+                    guard samples.count>=px(4),samples.filter({p.value($0)<0.07}).count>=px(4) else { continue }
+                    return p.peak(max(p.low,i-px(2)),min(p.high,i+px(2)),towardHigh:!leading)
                 }
                 return nil
             }
             guard let l=edge(true),let r=edge(false),r-l>size/2 else { return nil }
             return (l,r)
         }
-        guard let (l,r)=outer(profile(page,false)) else { return [] }
+        guard let (l,r)=outer(try profile(page,false)) else { return [] }
         let strip=PixelBox(l:l,t:0,r:r,b:h-1)
-        guard let (t,b)=outer(profile(strip,true)) else { return [] }
+        guard let (t,b)=outer(try profile(strip,true)) else { return [] }
         let root=PixelBox(l:l,t:t,r:r,b:b)
-        let minX=max(12,Int(Double(w)*0.06)),minY=max(12,Int(Double(h)*0.06))
+        let minX=max(px(12),Int(Double(w)*0.06)),minY=max(px(12),Int(Double(h)*0.06))
         // Find paired strokes facing a low-ink gap. Do not infer a regular
         // lattice or cut through ink: every split has its own pixel evidence.
         func cuts(_ p:AxisProfile,_ minimum:Int)->[(Int,Int)] {
@@ -343,15 +497,15 @@ enum PanelRecognizer {
                 let a=i
                 while i<=p.high-minimum && p.value(i)<=0.14 { i+=1 }
                 let z=i-1
-                guard z-a+1>=2,z-a+1<=max(4,Int(Double(p.high-p.low)*0.10)),
+                guard z-a+1>=px(2),z-a+1<=max(px(4),Int(Double(p.high-p.low)*0.10)),
                       a-1>=p.low+minimum,z+1<=p.high-minimum,
-                      let left=p.peak(max(p.low,a-4),a-1,towardHigh:true),
-                      let right=p.peak(z+1,min(p.high,z+4),towardHigh:false),
+                      let left=p.peak(max(p.low,a-px(4)),a-1,towardHigh:true),
+                      let right=p.peak(z+1,min(p.high,z+px(4)),towardHigh:false),
                       p.line(left)>=0.84,p.line(right)>=0.84,
                       p.value(left)>=0.48,p.value(right)>=0.48,
-                      right-left>=3 else { continue }
+                      right-left>=px(3) else { continue }
                 result.append((left,right))
-                if z-a+1>=3,(a...z).allSatisfy({p.value($0)<=0.014}),
+                if z-a+1>=px(3),(a...z).allSatisfy({p.value($0)<=0.014}),
                     min(p.value(left),p.value(right))>=0.88 { quiet.append((left,right)) }
             }
             // A single ink line between two pale areas is not a pair of
@@ -366,7 +520,7 @@ enum PanelRecognizer {
                 }.map { $0.element }
             }
             func score(_ c:(Int,Int))->Double {
-                min(p.value(c.0),p.value(c.1))+min(0.20,Double(c.1-c.0)*0.018)
+                min(p.value(c.0),p.value(c.1))+min(0.20,Double(c.1-c.0)/scale*0.018)
             }
             var accepted:[(Int,Int)]=[]
             for c in result.sorted(by:{score($0)>score($1)}) {
@@ -374,8 +528,8 @@ enum PanelRecognizer {
             }
             return accepted.sorted{$0.0<$1.0}
         }
-        func supported(_ box:PixelBox)->Bool {
-            let x=profile(box,false),y=profile(box,true)
+        func supported(_ box:PixelBox)throws->Bool {
+            let x=try profile(box,false),y=try profile(box,true)
             return x.line(box.l)>=0.68 && x.line(box.r)>=0.68 && y.line(box.t)>=0.68 && y.line(box.b)>=0.68
         }
         func intervals(_ lo:Int,_ hi:Int,_ cuts:[(Int,Int)])->[(Int,Int)] {
@@ -385,12 +539,12 @@ enum PanelRecognizer {
         // Where gutters run across the entire framed content in both axes,
         // use those shared measurements consistently. This avoids turning art
         // inside a regular grid into additional spurious tiers or columns.
-        let rows=cuts(profile(root,true),minY),cols=cuts(profile(root,false),minX)
+        let rows=cuts(try profile(root,true),minY),cols=cuts(try profile(root,false),minX)
         if !rows.isEmpty && !cols.isEmpty {
             let grid=intervals(t,b,rows).flatMap { y in intervals(l,r,cols).map { x in
                 PixelBox(l:x.0,t:y.0,r:x.1,b:y.1)
             }}
-            if grid.count<=maxPanels && grid.allSatisfy({supported($0)}) {
+            if grid.count<=maxPanels, try grid.allSatisfy({try supported($0)}) {
                 leaves=grid
             }
         }
@@ -400,7 +554,7 @@ enum PanelRecognizer {
             // Horizontal first preserves tier-first reading order and permits
             // different column counts/widths within individual tiers.
             for horizontal in [true,false] {
-                let c=cuts(profile(box,horizontal),horizontal ? minY:minX)
+                let c=cuts(try profile(box,horizontal),horizontal ? minY:minX)
                 if c.isEmpty { continue }
                 var start=horizontal ? box.t:box.l
                 for (a,z) in c {
@@ -412,7 +566,7 @@ enum PanelRecognizer {
                 return try visit(child,depth+1)
             }
             // Every terminal cell must actually have four supported sides.
-            guard supported(box) else { return false }
+            guard try supported(box) else { return false }
             leaves.append(box);return true
         }
         if leaves.isEmpty { guard try visit(root,0) else { return [] } }

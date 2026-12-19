@@ -47,7 +47,7 @@ export function validateManifest(m){
 const selection=m=>m.documents.map(d=>({id:d.id,sha256:d.sha256,pageCount:d.pageCount,direction:d.direction,pages:d.pages.map(p=>({page:p.page,split:p.split,stratum:p.stratum,scope:p.scope,widthPt:p.widthPt,heightPt:p.heightPt,rotation:p.rotation}))}));
 const sourceFinger=()=>hash(Buffer.concat(["panel-mapper/native/PDFIngestion.swift","panel-mapper/native/PanelRecognition.swift","panel-mapper/export/adapter.mjs","contract/executable-upstream.json"].map(p=>readFileSync(join(root,p)))));
 const toPanels=p=>p.panels.map(r=>({polygon:rectangle(r.bounds),border:r.borderPresent,trimEdges:r.bleedStatus==="unknown"?null:r.trimEdges}));
-const perf=r=>({p50RecognitionMs:percentile(r.recognitionMs,.5),p95RecognitionMs:percentile(r.recognitionMs,.95),elapsedMs:r.elapsedMs,peakRSSMiB:r.peakRSSMiB,retryCount:null});
+const perf=r=>({p50RecognitionMs:percentile(r.recognitionMs,.5),p95RecognitionMs:percentile(r.recognitionMs,.95),elapsedMs:r.elapsedMs,peakRSSMiB:r.peakRSSMiB,retryCount:r.rasterPasses?.reduce((n,p)=>n+Math.max(0,p.length-1),0)??null});
 function aggregate(rows){
   const groups={};
   for(const split of ["development","holdout"])for(const scope of ["ordinary","all"]){
