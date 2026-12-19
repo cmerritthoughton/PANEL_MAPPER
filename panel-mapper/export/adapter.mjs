@@ -162,11 +162,12 @@ function inspect(api,project,obs){
   const actual=rendered.map(p=>bounds(p.polygons[0]));
   if(actual.some(b=>![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<=0||b.h<=0))throw err(obs.page,"Nonpositive rendered panel size.");
   const errors=obs.panels.map((p,i)=>edgeError(p.bounds,actual[i]));
-  return {page:obs.page,actual,errors,maxError:Math.max(0,...errors)};
+  return {page:obs.page,actual,ids:rendered.map(p=>p.id),errors,maxError:Math.max(0,...errors)};
 }
 
 export function createProjectAdapter(api){
-  function map(pages,{title="Mapped comic",direction=pages?.[0]?.direction??"ltr",rolesByPage={}}={}){
+  function map(pages,{title="Mapped comic",direction=pages?.[0]?.direction??"ltr",rolesByPage={},isCancelled=()=>false,onPage=()=>{}}={}){
+    if(isCancelled())throw new Error("Mapping cancelled.");
     preflight(pages,direction,rolesByPage);
     const format=chooseFormat(api,pages,direction);
     const project={version:api.PROJECT_VERSION,title:typeof title==="string"&&title.trim()?title.trim():"Mapped comic",
@@ -174,6 +175,7 @@ export function createProjectAdapter(api){
     const issues=[],measurements=[];
     const add=(page,feature,category,status,reason)=>issues.push({page,feature,category,status,reason});
     for(const obs of pages){
+      if(isCancelled())throw new Error("Mapping cancelled.");
       const page=obs.page,boxes=obs.panels.map(p=>p.bounds);
       for(const [i,p] of obs.panels.entries()){
         if(p.geometryStatus==="inferred")add(page,`panel ${i+1} geometry`,"recognition","inferred","Panel extent was inferred rather than measured.");
@@ -235,14 +237,18 @@ export function createProjectAdapter(api){
         if(delta>.0002)add(page,`gutter ${i+1}–${j+1} ${g.axis}`,"representation","approximate",`Measured gap ${g.width.toFixed(6)}, rendered gap ${actual.toFixed(6)} (normalized).`);
       }
       measurements.push({...winner.measured,method:winner.kind});
+      onPage(page,pages.length);
     }
+    if(isCancelled())throw new Error("Mapping cancelled.");
     const canonical=api.validateMappedProject(project,pages);
     const report=api.validateMappingReport({version:1,pageCount:pages.length,issues});
     return {project:canonical,report,measurements};
   }
   function exportProject(pages,options={},when){
     const mapped=map(pages,options);
+    if(options.isCancelled?.())throw new Error("Mapping cancelled.");
     const archive=api.mappedProjectFile(mapped.project,when,pages);
+    if(options.isCancelled?.())throw new Error("Mapping cancelled.");
     return {...mapped,archive};
   }
   return {map,exportProject};

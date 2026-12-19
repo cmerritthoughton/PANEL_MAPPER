@@ -6,3 +6,4 @@ out/
 *.pdf
 *.panel-foundry.zip
 *.panel-mapper-report.json
+*.panel-mapper-summary.json

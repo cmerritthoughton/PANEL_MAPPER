@@ -1,6 +1,6 @@
 # PM-04 · Editable project export
 
-Issue [#3](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/3). Tested implementation candidate, not a released converter.
+Issue [#3](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/3). Merged in PR #16; graphical editor acceptance remains open, not a released converter.
 
 ## Design
 
@@ -35,3 +35,5 @@ All framed synthetic pages kept the recognized count and order without fallback;
 ## Outstanding release checks
 
 The standalone bundle compiled successfully (~185 KB). A native in-memory WebKit harness is provided for a developer smoke test: compile with `swiftc -parse-as-library -o /tmp/mapper-webkit tests/WebKitExportHarness.swift`, then run with the built script and a JSON array of PM-03 page observations. The content process terminated in the restricted development sandbox before execution (Mach bootstrap sandbox extension was denied); graphical packaging and actual Open project UI/edit/save still need verification in a normal local macOS environment. The automated checks exercise the actual editor reader, editor model, writer and renderer; they are not a manual UI test. PM-06 remains the release gate. Creator was not edited, installed or deployed.
+
+PM-05 subsequently integrated the same verified bundle into macOS JavaScriptCore, which ran successfully without a WebKit content process. See [conversion evidence](CONVERSION_ENGINE.md). The actual graphical Creator open/edit/save release gate remains.

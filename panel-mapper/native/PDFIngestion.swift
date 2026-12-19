@@ -245,6 +245,7 @@ enum LocalPDFDecoder {
     // Matches the pinned v4 contract. A test compares this limit to the upstream schema/spec.
     static let maxPages = 400
     static func forEachPage(at url: URL, cancelled: @escaping () -> Bool = { false },
+                            onDocument: (Int) throws -> Void = { _ in },
                             _ visit: (DecodedPage) throws -> Void) throws {
         guard !cancelled() else { throw PDFIngestionError.cancelled }
         guard url.isFileURL, FileManager.default.isReadableFile(atPath:url.path),
@@ -257,6 +258,7 @@ enum LocalPDFDecoder {
         guard !pdf.isEncrypted else { throw PDFIngestionError.invalid("Encrypted PDF is unsupported; supply an authorized unencrypted copy.") }
         let count=pdf.numberOfPages
         guard (1...maxPages).contains(count) else { throw PDFIngestionError.invalid("PDF must have 1–\(maxPages) pages; found \(count).") }
+        try onDocument(count)
         for i in 1...count {
             try autoreleasepool {
                 guard !cancelled() else { throw PDFIngestionError.cancelled }
