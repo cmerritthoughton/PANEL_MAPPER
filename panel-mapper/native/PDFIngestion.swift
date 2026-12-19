@@ -64,6 +64,7 @@ struct PathEvidence: Codable {
     // Path control points are normalized but can lie beyond the visible crop. Not panel bounds.
     let points: [PDFPoint]
     let clippedOrUncertain: Bool
+    let rectangleEligible: Bool
 }
 struct VectorEvidence: Codable {
     var paths: [PathEvidence] = []
@@ -79,6 +80,8 @@ private final class ScanState {
     var matrix = CGAffineTransform.identity
     var stack: [(CGAffineTransform,Bool)] = []
     var points: [PDFPoint] = []
+    var rectangleEligible = true
+    var subpaths = 0
     var clip = false
     var dropped = false
     var operations = 0
@@ -99,9 +102,9 @@ private final class ScanState {
     }
     func paint(_ kind: String) {
         if kind != "unpainted" && !points.isEmpty && !dropped && evidence.paths.count < 4096 {
-            evidence.paths.append(PathEvidence(paint:kind,points:points,clippedOrUncertain:clip))
+            evidence.paths.append(PathEvidence(paint:kind,points:points,clippedOrUncertain:clip,rectangleEligible:rectangleEligible && subpaths == 1))
         } else if evidence.paths.count >= 4096 { evidence.incomplete = true }
-        points.removeAll(keepingCapacity:true); dropped = false
+        points.removeAll(keepingCapacity:true); dropped = false; rectangleEligible = true; subpaths = 0
     }
 }
 private func state(_ scanner: CGPDFScannerRef?, _ info: UnsafeMutableRawPointer?) -> ScanState? {
@@ -122,8 +125,20 @@ private func numbers(_ scanner: CGPDFScannerRef?, _ count: Int) -> [CGFloat]? {
 private let rectOp: CGPDFOperatorCallback = { scanner,info in
     guard let s = state(scanner,info) else { return }
     guard let v = numbers(scanner,4) else { s.evidence.incomplete=true; return }
+    s.subpaths += 1
     let x=v[0], y=v[1], w=v[2], h=v[3]
     for p in [CGPoint(x:x,y:y),CGPoint(x:x+w,y:y),CGPoint(x:x+w,y:y+h),CGPoint(x:x,y:y+h),CGPoint(x:x,y:y)] { s.append(p) }
+}
+private let moveOp: CGPDFOperatorCallback = { scanner,info in
+    guard let s=state(scanner,info),let v=numbers(scanner,2) else { return }
+    s.subpaths += 1; s.append(CGPoint(x:v[0],y:v[1]))
+}
+private let closePathOp: CGPDFOperatorCallback = { scanner,info in
+    guard let s=state(scanner,info),s.subpaths==1,let p=s.points.first else { return }
+    if s.points.last != p {
+        guard s.points.count<4096,s.pointTotal<100_000 else { s.dropped=true; s.evidence.incomplete=true; return }
+        s.points.append(p); s.pointTotal += 1
+    }
 }
 private let pointOp: CGPDFOperatorCallback = { scanner,info in
     guard let s = state(scanner,info) else { return }
@@ -133,11 +148,13 @@ private let pointOp: CGPDFOperatorCallback = { scanner,info in
 private let curveOp: CGPDFOperatorCallback = { scanner,info in
     guard let s = state(scanner,info) else { return }
     guard let v = numbers(scanner,6) else { s.evidence.incomplete=true; return }
+    s.rectangleEligible=false
     for i in stride(from:0,to:6,by:2) { s.append(CGPoint(x:v[i],y:v[i+1])) }
 }
 private let shortCurveOp: CGPDFOperatorCallback = { scanner,info in
     guard let s = state(scanner,info) else { return }
     guard let v = numbers(scanner,4) else { s.evidence.incomplete=true; return }
+    s.rectangleEligible=false
     for i in stride(from:0,to:4,by:2) { s.append(CGPoint(x:v[i],y:v[i+1])) }
 }
 private let matrixOp: CGPDFOperatorCallback = { scanner,info in
@@ -170,7 +187,7 @@ private func scan(_ page: CGPDFPage, _ coordinates: PageCoordinates, _ cancelled
     guard let table=CGPDFOperatorTableCreate() else { s.evidence.incomplete=true; return s.evidence }
     let stream=CGPDFContentStreamCreateWithPage(page)
     defer { CGPDFOperatorTableRelease(table); CGPDFContentStreamRelease(stream) }
-    for (op,callback) in [("re",rectOp),("m",pointOp),("l",pointOp),("c",curveOp),("v",shortCurveOp),("y",shortCurveOp),
+    for (op,callback) in [("re",rectOp),("m",moveOp),("l",pointOp),("h",closePathOp),("c",curveOp),("v",shortCurveOp),("y",shortCurveOp),
                           ("cm",matrixOp),("q",pushOp),("Q",popOp),("S",strokeOp),("s",strokeOp),
                           ("f",fillOp),("F",fillOp),("f*",fillOp),("B",bothOp),("B*",bothOp),("b",bothOp),("b*",bothOp),
                           ("n",clearOp),("W",clipOp),("W*",clipOp),("Tj",textOp),("TJ",textOp),("'",textOp),("\"",textOp),("Do",objectOp),("BI",objectOp)] {
