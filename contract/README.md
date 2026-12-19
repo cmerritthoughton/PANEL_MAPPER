@@ -9,3 +9,9 @@ For development interoperability, clone COMIC_FOUNDRY separately and check out t
     PANEL_FOUNDRY_CHECKOUT=/path/to/ComicFoundry npm run test:interop
 
 The test verifies content hashes of shared files before importing upstream's semantic validation. This is an explicit dev/test-only dependency, not a runtime requirement for students. It does not install or modify Creator. The benchmark's PDF writer is a test fixture utility copied from upstream; it is not the shared project archive writer.
+
+PM-04 adds `executable-upstream.json`, a SHA-256 manifest of the exact transitive upstream source modules needed by the browser bundle, at the same approved revision. The builder verifies both manifests, the esbuild version and the actual dependency closure. The matching development checkout must have its existing Vite/esbuild dependencies available. Build a self-contained local browser script with:
+
+    PANEL_FOUNDRY_CHECKOUT=/path/to/ComicFoundry npm run mapper:contract -- /tmp/panel-mapper-contract.js
+
+No Creator application assets are bundled; the runtime does not need Node, npm, a Creator source checkout, or a network connection. `test:interop` includes native recognition-to-export tests and the canonical editor-model open/edit/save/reopen sequence. No changes are made to the upstream checkout. See [export evidence](../docs/PANEL_EXPORT.md) for limitations and the separate WebKit smoke test.

@@ -2,7 +2,7 @@
 
 Independent, local analysis companion for Comic Panel Creator (Panel Foundry). It will read a PDF and reconstruct the page layouts as an editable, art-free native project. Later phases add balloons, tails, lettering and educational analytics.
 
-**Current state:** Shared project format and baseline benchmark implemented; local ingestion merged; rectilinear recognition implemented and tested in a review candidate; editable export not yet built. macOS Swift/Core Graphics is the chosen first target. No cloud, no source art in outputs, no Creator app modification.
+**Current state:** Shared project format and baseline benchmark implemented; local ingestion merged; rectilinear recognition merged; editable export implemented and tested in a review candidate. macOS Swift/Core Graphics is the chosen first target. No cloud, no source art in outputs, no Creator app modification.
 
 - [Product plan](docs/PANEL_MAPPER_PLAN.md)
 - [Milestone and issue roadmap](docs/PANEL_MAPPER_ROADMAP.md)
@@ -10,7 +10,8 @@ Independent, local analysis companion for Comic Panel Creator (Panel Foundry). I
 - [Versioned Creator contract snapshot](contract/README.md)
 - [Native ingestion implementation and test evidence](docs/PDF_INGESTION.md)
 - [Panel recognition implementation and test evidence](docs/PANEL_RECOGNITION.md)
-- [Current issue: panel recognition](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/2)
+- [Editable project export and verification](docs/PANEL_EXPORT.md)
+- [Current issue: editable export](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/3)
 
 ## Development
 
