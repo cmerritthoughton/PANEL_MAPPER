@@ -16,8 +16,8 @@ export function compileRecognition(dir){
   if(r.status!==0)throw new Error(r.stderr||String(r.error));
   return binary;
 }
-export function recognize(binary,file,direction="ltr"){
-  const r=spawnSync(binary,[direction,file],{encoding:"utf8",maxBuffer:32*1024*1024,timeout:120000});
+export function recognize(binary,file,direction="ltr",options=[]){
+  const r=spawnSync(binary,[direction,file,...options],{encoding:"utf8",maxBuffer:32*1024*1024,timeout:120000});
   if(r.status!==0)throw new Error(r.stderr||String(r.error));
   return JSON.parse(r.stdout);
 }

@@ -216,12 +216,16 @@ struct DecodedPage {
     fileprivate let lease: PageLease
     fileprivate let cancelled: () -> Bool
 
-    func withRaster<T>(maxLongEdge: Int = 1000, _ body: (RasterView) throws -> T) throws -> T {
+    func withRaster<T>(maxLongEdge: Int = 1000, analysisScale: Double = 1, _ body: (RasterView) throws -> T) throws -> T {
         guard !cancelled() else { throw PDFIngestionError.cancelled }
         guard let page=lease.page else { throw PDFIngestionError.invalid("Decoded page is no longer available; render within the visit callback.") }
         guard (1...2048).contains(maxLongEdge) else { throw PDFIngestionError.invalid("Raster long edge must be 1–2048 pixels.") }
         let w=metadata.widthPt,h=metadata.heightPt
-        let scale=min(1,Double(maxLongEdge)/max(w,h))
+        guard analysisScale.isFinite, (1...2).contains(analysisScale) else {
+            throw PDFIngestionError.invalid("Analysis scale must be 1–2.")
+        }
+        // Physical-point baseline (at most maxLongEdge pixels), with explicit bounded supersampling.
+        let scale=min(analysisScale,Double(maxLongEdge)*analysisScale/max(w,h),2048/max(w,h))
         let width=max(1,Int((w*scale).rounded())), height=max(1,Int((h*scale).rounded()))
         guard let ctx=CGContext(data:nil,width:width,height:height,bitsPerComponent:8,bytesPerRow:width,
                                 space:CGColorSpaceCreateDeviceGray(),bitmapInfo:CGImageAlphaInfo.none.rawValue) else {
@@ -229,7 +233,14 @@ struct DecodedPage {
         }
         let rect=CGRect(x:0,y:0,width:width,height:height)
         ctx.setFillColor(gray:1,alpha:1); ctx.fill(rect)
-        ctx.concatenate(page.getDrawingTransform(.cropBox,rect:rect,rotate:0,preserveAspectRatio:true))
+        // CGPDFPage.getDrawingTransform can center an unscaled page in a larger
+        // destination. Apply supersampling in the context instead, so the
+        // normalized displayed coordinates are identical at every resolution.
+        let baseScale=min(1,Double(maxLongEdge)/max(w,h))
+        let baseWidth=max(1,Int((w*baseScale).rounded())),baseHeight=max(1,Int((h*baseScale).rounded()))
+        ctx.scaleBy(x:Double(width)/Double(baseWidth),y:Double(height)/Double(baseHeight))
+        let baseRect=CGRect(x:0,y:0,width:baseWidth,height:baseHeight)
+        ctx.concatenate(page.getDrawingTransform(.cropBox,rect:baseRect,rotate:0,preserveAspectRatio:true))
         ctx.drawPDFPage(page)
         guard !cancelled() else { throw PDFIngestionError.cancelled }
         guard let data=ctx.data else { throw PDFIngestionError.invalid("Cannot read raster pixels.") }

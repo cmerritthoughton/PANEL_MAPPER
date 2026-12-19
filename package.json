@@ -19,6 +19,7 @@
     "mapper:app": "node panel-mapper/app/build.mjs",
     "test:app": "node --test tests/appPackage.test.mjs",
     "mapper:accuracy": "node panel-mapper/bench/accuracy.mjs",
-    "mapper:accuracy-review": "node panel-mapper/bench/review.mjs"
+    "mapper:accuracy-review": "node panel-mapper/bench/review.mjs",
+    "mapper:resolution": "node panel-mapper/bench/resolution.mjs"
   }
 }
