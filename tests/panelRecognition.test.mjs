@@ -4,7 +4,7 @@ import {mkdtempSync,writeFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {spawnSync} from "node:child_process";
-import {generateCorpus} from "../panel-mapper/bench/corpus.mjs";
+import {generateCorpus,makePDF,denseGridCases} from "../panel-mapper/bench/corpus.mjs";
 import {iou} from "../panel-mapper/bench/metrics.mjs";
 import {compileRecognition,recognize,evaluate,expectedOrder} from "../panel-mapper/bench/recognition.mjs";
 import {PdfWriter} from "../fixtures/pdfWriter.ts";
@@ -96,6 +96,18 @@ test("production panel recognizer", {skip:process.platform!=="darwin"},async t=>
       assert.equal(p[3].panels[0].evidence,"vector");
       assert.ok(p[4].rasterUsed);assert.ok(p[4].diagnostics.includes("incomplete_vector_evidence"));
       assert.equal(p[5].kind,"unframed");assert.ok(p[5].rasterUsed);
+    });
+    await t.test("dense artwork does not displace narrow framed gutters, including 2 × 4 grids",()=>{
+      const f=join(dir,"dense-grid.pdf");writeFileSync(f,makePDF(denseGridCases,true));
+      for(const direction of ["ltr","rtl"]){
+        const {pages}=recognize(binary,f,direction);
+        for(const [i,truth] of denseGridCases.entries()){
+          const observed=pages[i];assert.equal(observed.panels.length,truth.panels.length,truth.id);
+          const expected=[...truth.panels].sort((a,b)=>Math.abs(a.y-b.y)>1e-5?a.y-b.y:direction==="ltr"?a.x-b.x:b.x-a.x);
+          for(const [j,p] of expected.entries())assert.ok(iou(p,observed.panels[j].bounds)>=.95,truth.id+" panel "+j);
+          assert.ok(observed.panels.every(p=>p.borderPresent));
+        }
+      }
     });
     await t.test("candidate/line limits and cancellation finish without claiming a completed job",()=>{
       const f=join(dir,"dense.pdf");

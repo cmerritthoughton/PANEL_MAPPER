@@ -27,6 +27,14 @@ export const cases=[
   page("ad-grid",grid(2,1),{role:"ad"}),
   page("internal-art",grid(2,2),{decor:"internal-rectangle"}),
 ];
+// Separate dense-art regression corpus: keep historical fixture page counts stable.
+export const denseGridCases=[
+  page("dense-two-by-four",grid(2,4,.065,.012,.009),{decor:"dense-art"}),
+  page("dense-two-by-three",grid(2,3,.07,.012,.009),{decor:"dense-art"}),
+  page("dense-three-by-four",grid(3,4,.07,.014,.012),{decor:"dense-art"}),
+  page("dense-variable-tiers",[rect(.07,.07,.42,.25),rect(.51,.07,.42,.25),
+    rect(.07,.332,.86,.25),rect(.07,.594,.26,.336),rect(.344,.594,.27,.336),rect(.628,.594,.302,.336)],{decor:"dense-art"}),
+];
 export const special=[
   page("rotated-cropped",grid(2,3),{rotation:90,cropOffset:[19,31]}),
   page("wide-spread",grid(3,1),{widthPt:1152}),
@@ -51,6 +59,17 @@ function shapes(p){
   for(const r of p.panels)if(r.stroke)out.push({kind:"rect",...r});
   if(p.decor==="diagonals"){
     out.push({kind:"line",a:[.18,.25],b:[.78,.75]},{kind:"line",a:[.15,.7],b:[.65,.28]});
+  }else if(p.decor==="dense-art"){
+    // Original procedural artwork, not copied from a comic: many long
+    // horizontal marks, nested boxes, and diagonal strokes inside each frame.
+    for(const r of p.panels){
+      for(let i=1;i<=43;i++){
+        const y=r.y+r.h*(.035+i*.021),a=r.x+r.w*(.05+(i%5)*.015),b=r.x+r.w*(.95-(i%7)*.023);
+        out.push({kind:"line",a:[a,y],b:[b,y]});
+      }
+      out.push({kind:"rect",x:r.x+r.w*.12,y:r.y+r.h*.24,w:r.w*.6,h:r.h*.52});
+      out.push({kind:"line",a:[r.x+r.w*.04,r.y+r.h*.06],b:[r.x+r.w*.92,r.y+r.h*.92]});
+    }
   }else if(p.decor==="internal-rectangle"){
     const r=p.panels[0];
     // A visible interior rectangle and freeform strokes are deliberate false-positive traps.

@@ -99,18 +99,18 @@ Implement deterministic candidate extraction from vector strokes/clipping where 
 Implement a producer adapter against I5's authoritative serializer/validator. Map source-page coordinates and IDs to editable model, reconstruct margins, nonuniform gutters, border visibility, independent infinite/full-bleed flags, reading order and source roles without silent repagination. Do not choose a nearby preset when measured editable geometry is representable. Preserve source geometry where contract permits; when approximation necessary report the actual difference. No embedded PDFs, rough images, thumbnails, or source artwork.
 
 **Acceptance:**
-- [ ] Independently produced .panel-foundry.zip opens in existing Open project, saves/reopens and preserves editable panels and page sequence.
-- [ ] Golden fixture renderer comparison verifies positions, proportions, margins, and gutters; acceptance uses actual rendered geometry.
-- [ ] Archive inspection confirms only contract-approved project/diagnostics assets and no source art; invalid export fails before overwrite.
+- [x] Independently produced .panel-foundry.zip opens in existing Open project, saves/reopens and preserves editable panels and page sequence.
+- [x] Golden fixture renderer comparison verifies positions, proportions, margins, and gutters; acceptance uses actual rendered geometry.
+- [x] Archive inspection confirms only contract-approved project/diagnostics assets and no source art; invalid export fails before overwrite.
 
 ### PM-05 — Implement unattended batch conversion and compact diagnostics ([#4](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/4))
 
 Wire ingestion, detection, adapter and validated export as a reusable local engine behind a CLI/API. Read one page at a time, provide progress and cancel, recover from page-specific recognition problems via flagged fallback; fatal input/output errors remain explicit. Include per-page status, observed/inferred/approximate tags and reason codes; distinguish detection, representation and rendering gaps. Summarize recurring features as development opportunities. Keep report local and compact; no automatic issue posting.
 
 **Acceptance:**
-- [ ] One command converts fixture books without prompts mid-run and outputs a project plus diagnostic report; IDs/page counts match.
-- [ ] A deliberately failing page leaves the remaining pages mapped and a valid placeholder, while cancellation never claims a full conversion succeeded.
-- [ ] 250-page stress fixture reports elapsed time and peak memory; no retained source rasters or network calls.
+- [x] One command converts fixture books without prompts mid-run and outputs a project plus diagnostic report; IDs/page counts match.
+- [x] A deliberately failing page leaves the remaining pages mapped and a valid placeholder, while cancellation never claims a full conversion succeeded.
+- [x] 250-page stress fixture reports elapsed time and peak memory; no retained source rasters or network calls.
 
 ### PM-06 — Ship local panel-only MVP and verify editor handoff ([#5](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/5))
 
@@ -118,8 +118,10 @@ Build minimal separate local front end or launcher over the engine (choose PDF, 
 
 **Acceptance:**
 - [ ] A student converts a PDF end-to-end without network, opens mapped result in Panel Foundry and edits a panel.
-- [ ] All PDF pages including non-story pages are represented; output has no artwork; unsupported size/format errors clear.
-- [ ] Fixture suite, recorded benchmark, privacy checks, package launch and one user-authorized representative book acceptance run pass or limitations are documented before release.
+- [x] All PDF pages including non-story pages are represented; output has no artwork; unsupported size/format errors clear.
+- [x] Fixture suite, recorded benchmark, privacy checks, package launch and one user-authorized representative book acceptance run pass or limitations are documented before release.
+
+Development candidate: actual app and editor handoff are verified; physically disconnected use remains pending, and representative book fidelity is not accepted. See [local MVP and gates](LOCAL_MVP.md).
 
 ### PM-07 — Expand mapping to complex geometry and edge cases ([#6](https://github.com/cmerritthoughton/PANEL_MAPPER/issues/6))
 

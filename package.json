@@ -8,13 +8,15 @@
   },
   "scripts": {
     "test": "node --test tests/panelMapperBenchmark.test.mjs tests/pdfIngestion.test.mjs tests/panelRecognition.test.mjs",
-    "test:interop": "node --test tests/contractInterop.test.mjs tests/projectExport.test.mjs tests/conversionEngine.test.mjs",
+    "test:interop": "node --test tests/contractInterop.test.mjs tests/projectExport.test.mjs tests/conversionEngine.test.mjs tests/appPackage.test.mjs",
     "mapper:fixtures": "node panel-mapper/bench/corpus.mjs",
     "mapper:recognition": "node panel-mapper/bench/recognition.mjs",
     "mapper:benchmark": "node panel-mapper/bench/run.mjs",
     "test:export": "node --test tests/projectExport.test.mjs",
     "mapper:contract": "node panel-mapper/export/build-contract.mjs",
     "test:conversion": "node --test tests/conversionEngine.test.mjs",
-    "mapper:build": "node panel-mapper/engine/build.mjs"
+    "mapper:build": "node panel-mapper/engine/build.mjs",
+    "mapper:app": "node panel-mapper/app/build.mjs",
+    "test:app": "node --test tests/appPackage.test.mjs"
   }
 }
